@@ -1,0 +1,54 @@
+# pubspec.yaml – the "project file" of a Flutter app.
+# It declares the app name/version, the Dart SDK version, the packages we
+# depend on, and the assets (images, fonts) bundled into the app.
+# Every package is listed with its reason in README.md ("Packages").
+
+name: voiceledger
+description: "Zero-friction spoken expense and bill-split tracker"
+publish_to: 'none' # private app, never published to pub.dev
+
+# version: <versionName>+<versionCode>
+#   1.0.0 is shown to users (Android versionName),
+#   +1 must increase for every Play Store upload (Android versionCode).
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Official Material Design widgets. Since Flutter 3.47 they live in this
+  # package instead of `package:flutter/material.dart` (now deprecated).
+  material_ui: ^1.11.1
+  # iOS-style icon font, used by the Cupertino demo screen.
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # Recommended lint rules (Effective Dart), enabled in analysis_options.yaml.
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Bundles the Material Icons font so Icon(Icons.mic) works.
+  uses-material-design: true
+
+  # Images. Listing the folder includes every file in it; Flutter picks the
+  # 2.0x/ or 3.0x/ variant automatically for high-density screens.
+  assets:
+    - assets/images/
+
+  # Custom font family "Poppins" (SIL Open Font License, assets/fonts/OFL.txt).
+  # Each weight is a separate file so bold text uses real bold glyphs.
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
