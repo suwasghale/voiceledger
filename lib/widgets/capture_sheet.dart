@@ -11,7 +11,9 @@ import '../providers/category_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/voice_controller.dart';
+import '../services/location_service.dart';
 import '../services/speech_service.dart';
+import '../utils/location_capture.dart';
 import '../utils/money_format.dart';
 import 'mic_button.dart';
 import 'parsed_expense_dialog.dart';
@@ -71,6 +73,7 @@ class CaptureSheet extends StatefulWidget {
 
 class _CaptureSheetState extends State<CaptureSheet> {
   late final VoiceController _voice;
+  late final LocationCapture _location;
   final TextEditingController _text = TextEditingController();
   late bool _typing = !widget.startWithVoice;
   List<ParsedExpense> _items = const <ParsedExpense>[];
@@ -80,10 +83,16 @@ class _CaptureSheetState extends State<CaptureSheet> {
   @override
   void initState() {
     super.initState();
+    final SettingsProvider settings = context.read<SettingsProvider>();
     _voice = VoiceController(
       context.read<SpeechService>(),
-      localeTag: context.read<SettingsProvider>().speechLocale,
+      localeTag: settings.speechLocale,
     )..addListener(_onVoiceChanged);
+    // Start the GPS lookup now; it is usually ready by the time you save.
+    _location = LocationCapture(
+      context.read<LocationService>(),
+      enabled: settings.saveLocation,
+    );
     if (!_typing) {
       // Start after the first frame, when the sheet is on screen.
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_voice.start()));
@@ -156,7 +165,8 @@ class _CaptureSheetState extends State<CaptureSheet> {
     final ExpenseProvider provider = context.read<ExpenseProvider>();
     final NavigatorState navigator = Navigator.of(context);
     await _voice.cancel();
-    final List<Expense> saved = await provider.addParsed(_items);
+    final GeoPoint? at = await _location.result();
+    final List<Expense> saved = await provider.addParsed(_items, at: at);
     // A firmer buzz: "saved". No permission needed for haptics.
     // Not awaited: a vibration must never delay closing the sheet.
     unawaited(HapticFeedback.mediumImpact());

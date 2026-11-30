@@ -9,6 +9,7 @@ import '../models/expense_split.dart';
 import '../models/money.dart';
 import '../models/parsed_expense.dart';
 import '../models/person.dart';
+import '../services/location_service.dart';
 import '../utils/clock.dart';
 import '../utils/date_utils.dart';
 import '../utils/split_calculator.dart';
@@ -134,7 +135,12 @@ class ExpenseProvider extends ChangeNotifier {
   ///
   /// Names like "Aarav" are turned into people (created if new), and an
   /// equal split is calculated for each expense.
-  Future<List<Expense>> addParsed(List<ParsedExpense> items) async {
+  ///
+  /// [at] is where the user was when saving (null = not recorded).
+  Future<List<Expense>> addParsed(
+    List<ParsedExpense> items, {
+    GeoPoint? at,
+  }) async {
     final List<Expense> saved = <Expense>[];
     for (final ParsedExpense item in items) {
       final List<int> splitIds = <int>[
@@ -155,6 +161,8 @@ class ExpenseProvider extends ChangeNotifier {
             description: item.description,
             paidByPersonId: payer?.id,
             isRecurring: item.isRecurring,
+            lat: at?.lat,
+            lng: at?.lng,
             shares: SplitCalculator.equalShares(
               amount: amount,
               personIds: splitIds,

@@ -11,7 +11,10 @@ import '../../models/money.dart';
 import '../../models/payment_method.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
+import '../../providers/settings_provider.dart';
+import '../../services/location_service.dart';
 import '../../utils/category_style.dart';
+import '../../utils/location_capture.dart';
 import '../../utils/money_format.dart';
 import '../expense_detail/expense_actions.dart';
 
@@ -62,6 +65,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   late PaymentMethod _payment;
   late bool _recurring;
   late DateTime _dateTime;
+  late final LocationCapture _location;
   bool _dirty = false; // has the user changed anything?
   bool _saving = false;
 
@@ -81,6 +85,11 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     _payment = e?.paymentMethod ?? PaymentMethod.cash;
     _recurring = e?.isRecurring ?? false;
     _dateTime = e?.dateTime ?? now;
+    // New expenses: start the location lookup early (edits keep theirs).
+    _location = LocationCapture(
+      context.read<LocationService>(),
+      enabled: e == null && context.read<SettingsProvider>().saveLocation,
+    );
   }
 
   @override
@@ -140,6 +149,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     final Expense saved;
     final Expense? initial = widget.initial;
     if (initial == null) {
+      final GeoPoint? at = await _location.result();
       saved = await provider.addDraft(
         ExpenseDraft(
           amount: amount,
@@ -148,6 +158,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
           description: _description.text,
           paymentMethod: _payment,
           isRecurring: _recurring,
+          lat: at?.lat,
+          lng: at?.lng,
         ),
       );
     } else {

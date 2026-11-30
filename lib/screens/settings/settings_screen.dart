@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../models/money.dart';
 import '../../providers/settings_provider.dart';
 import '../../routes.dart';
+import '../../services/location_service.dart';
+import '../../services/reminder_service.dart';
 import '../../utils/money_format.dart';
 import '../../widgets/budget_dialog.dart';
 
@@ -64,6 +66,34 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
     if (tag != null) await settings.setSpeechLocale(tag);
+  }
+
+  /// Turning the reminder ON first asks Android for permission to show
+  /// notifications (only needed on Android 13+). The alarm itself is set by
+  /// AppTriggers, which follows this setting.
+  Future<void> _setReminder(BuildContext context, bool on) async {
+    final SettingsProvider settings = context.read<SettingsProvider>();
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (on && !await context.read<ReminderService>().requestPermission()) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Notifications are blocked for VoiceLedger.')),
+      );
+      return;
+    }
+    await settings.setReminderEnabled(on);
+  }
+
+  /// Turning location ON first asks Android for location permission.
+  Future<void> _setSaveLocation(BuildContext context, bool on) async {
+    final SettingsProvider settings = context.read<SettingsProvider>();
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (on && !await context.read<LocationService>().requestPermission()) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Location permission was not given.')),
+      );
+      return;
+    }
+    await settings.setSaveLocation(on);
   }
 
   Future<void> _pickReminderTime(BuildContext context) async {
@@ -135,7 +165,7 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Daily reminder'),
                 subtitle: const Text('"Did you log today\'s spending?"'),
                 value: s.reminderEnabled,
-                onChanged: (bool v) => unawaited(s.setReminderEnabled(v)),
+                onChanged: (bool v) => unawaited(_setReminder(context, v)),
               ),
               ListTile(
                 enabled: s.reminderEnabled,
@@ -143,6 +173,20 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Reminder time'),
                 subtitle: Text(s.reminderTime.format(context)),
                 onTap: () => unawaited(_pickReminderTime(context)),
+              ),
+              ListTile(
+                enabled: s.reminderEnabled,
+                leading: const Icon(Icons.notification_add_outlined),
+                title: const Text('Send a test reminder now'),
+                onTap: () => unawaited(context.read<ReminderService>().showNow()),
+              ),
+              const _Section('Location'),
+              SwitchListTile(
+                secondary: const Icon(Icons.place_outlined),
+                title: const Text('Save location with expenses'),
+                subtitle: const Text('Shows your spending on the Map tab'),
+                value: s.saveLocation,
+                onChanged: (bool v) => unawaited(_setSaveLocation(context, v)),
               ),
               const _Section('Appearance'),
               Padding(
