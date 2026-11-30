@@ -64,6 +64,18 @@ class Money implements Comparable<Money> {
   /// Multiplies by a whole number, e.g. `price * 3`.
   Money operator *(int factor) => Money(minor * factor, currency: currency);
 
+  /// True when this is more than [other] (same currency).
+  bool operator >(Money other) => compareTo(other) > 0;
+
+  /// True when this is less than [other] (same currency).
+  bool operator <(Money other) => compareTo(other) < 0;
+
+  /// True when this is at least [other] (same currency).
+  bool operator >=(Money other) => compareTo(other) >= 0;
+
+  /// True when this is at most [other] (same currency).
+  bool operator <=(Money other) => compareTo(other) <= 0;
+
   /// Splits this amount into [parts] shares that add up *exactly* to it.
   ///
   /// Rs 100.00 split 3 ways is 33.34 + 33.33 + 33.33: the leftover paisa go
