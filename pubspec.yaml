@@ -29,6 +29,10 @@ dependencies:
   path: ^1.9.1
   # Annotations such as @immutable for our model classes (dart.dev).
   meta: ^1.19.0
+  # State management with ChangeNotifier (syllabus unit 4).
+  provider: ^6.1.5+1
+  # Formats money (Rs 1,00,000) and times (2:05 PM) (dart.dev).
+  intl: ^0.20.3
 
 dev_dependencies:
   flutter_test:
