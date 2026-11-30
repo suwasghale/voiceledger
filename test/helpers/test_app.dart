@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:voiceledger/app.dart';
 import 'package:voiceledger/data/app_repositories.dart';
+import 'package:voiceledger/providers/settings_provider.dart';
 
 import '../fakes/fake_repositories.dart';
+import '../fakes/memory_settings_store.dart';
 import 'test_database.dart';
 
 /// Sets the fake screen size in logical pixels (dp) for one test.
@@ -13,19 +15,24 @@ void useScreen(WidgetTester tester, Size size) {
   addTearDown(tester.view.reset);
 }
 
-/// Builds the whole app with in-memory fake repositories and a fixed
-/// clock ([testNow] unless [now] is given), then waits until the first
-/// load and all animations have finished.
+/// Builds the whole app with in-memory fake repositories, in-memory
+/// settings and a fixed clock ([testNow] unless [now] is given), then
+/// waits until the first load and all animations have finished.
 Future<AppRepositories> pumpApp(
   WidgetTester tester, {
   AppRepositories? repositories,
+  SettingsProvider? settings,
   DateTime? now,
 }) async {
   final DateTime fixedNow = now ?? testNow;
   final AppRepositories repos =
       repositories ?? fakeRepositories(clock: () => fixedNow);
   await tester.pumpWidget(
-    VoiceLedgerApp(repositories: repos, clock: () => fixedNow),
+    VoiceLedgerApp(
+      repositories: repos,
+      settings: settings ?? SettingsProvider(MemorySettingsStore()),
+      clock: () => fixedNow,
+    ),
   );
   await tester.pumpAndSettle();
   return repos;

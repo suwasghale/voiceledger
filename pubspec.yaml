@@ -21,6 +21,9 @@ dependencies:
   # Official Material Design widgets. Since Flutter 3.47 they live in this
   # package instead of `package:flutter/material.dart` (now deprecated).
   material_ui: ^1.11.1
+  # Official iOS-style (Cupertino) widgets for the Material vs Cupertino
+  # demo screen (moved out of the SDK like material_ui).
+  cupertino_ui: ^1.1.7
   # iOS-style icon font, used by the Cupertino demo screen.
   cupertino_icons: ^1.0.8
   # Local SQLite database (relational data: expenses, people, splits…).
@@ -33,6 +36,8 @@ dependencies:
   provider: ^6.1.5+1
   # Formats money (Rs 1,00,000) and times (2:05 PM) (dart.dev).
   intl: ^0.20.3
+  # Small settings saved on the phone: theme, currency, budget… (unit 6).
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +50,8 @@ dev_dependencies:
   # Runs the real SQLite engine on the laptop, so database tests work with
   # `flutter test` without a phone. Test-only (approved in Phase 0).
   sqflite_common_ffi: ^2.4.7
+  # In-memory SharedPreferences for tests (official, flutter.dev).
+  shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   # Bundles the Material Icons font so Icon(Icons.mic) works.

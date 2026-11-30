@@ -47,13 +47,19 @@ abstract interface class ExpenseRepository {
     required bool settled,
   });
 
-  /// Total spent between [from] (inclusive) and [to] (exclusive).
-  Future<Money> totalSpent({required DateTime from, required DateTime to});
+  /// Total spent between [from] (inclusive) and [to] (exclusive), counting
+  /// only expenses in [currency] (default: the repository's currency).
+  Future<Money> totalSpent({
+    required DateTime from,
+    required DateTime to,
+    String? currency,
+  });
 
-  /// Total per category id between [from] and [to].
+  /// Total per category id between [from] and [to], in [currency] only.
   Future<Map<int, Money>> totalsByCategory({
     required DateTime from,
     required DateTime to,
+    String? currency,
   });
 
   /// Number of local changes not yet sent to the server.

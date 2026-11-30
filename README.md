@@ -41,7 +41,7 @@ Status: ✅ done · 🔜 planned
 | Local relational database (sqflite): 6 tables, foreign keys, migrations, transactions, offline sync queue | 2 | ✅ |
 | Natural-language expense parser (pure Dart, offline, 57 tests) + safe-to-spend and bill-split calculators | 3 | ✅ |
 | Dashboard with animated "Safe to spend" ring (CustomPainter), today's list with swipe-to-delete + Undo, quick add by typing a sentence | 4 | ✅ |
-| Manual add/edit form, settings (SharedPreferences) | 5 | 🔜 |
+| Manual add/edit form (validation, dropdown, radio, checkbox, date/time pickers, discard dialog), Settings saved with SharedPreferences (budget, currency, keywords, theme, reminder, shake), Material vs Cupertino demo | 5 | ✅ |
 | History, search, categories grid, tablet two-pane layout | 6 | 🔜 |
 | People & bill splits, settle up via share sheet | 7 | 🔜 |
 | Voice capture with Android's native speech recogniser (Kotlin platform channel) | 8 | 🔜 |
@@ -76,6 +76,10 @@ safe today = allowance − spent today.
 |---|---|---|
 | <img src="docs/screenshots/phase4-phone-dashboard.png" width="200"> | <img src="docs/screenshots/phase4-phone-quick-add.png" width="200"> | <img src="docs/screenshots/phase4-tablet-landscape.png" width="400"> |
 
+| Add expense form | Settings (dark) | Cupertino demo |
+|---|---|---|
+| <img src="docs/screenshots/phase5-expense-form.png" width="200"> | <img src="docs/screenshots/phase5-settings-dark.png" width="200"> | <img src="docs/screenshots/phase5-cupertino-demo.png" width="200"> |
+
 *(Screenshots are updated as features are added.)*
 
 ## Architecture
@@ -103,15 +107,16 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 |---|---|
 | 1. Flutter & Dart: project structure, `main.dart`, widget tree, hot reload | `lib/main.dart`, `lib/app.dart`, [docs/SETUP.md](docs/SETUP.md) |
 | 2. UI widgets: Stateless/Stateful, Text, Container, Image, Row, Column, Stack, Scaffold, AppBar, assets, padding | `lib/screens/home/home_screen.dart` (`SafeToSpendBanner`), `lib/screens/shell/home_shell.dart`, `lib/widgets/empty_state.dart`, `pubspec.yaml` |
-| 3. Navigation & input | `lib/routes.dart` (named routes, unknown route); `lib/widgets/budget_dialog.dart` (AlertDialog + Form + TextFormField validation, `Navigator.pop` returns the value); `lib/widgets/quick_add_sheet.dart` (TextEditingController, bottom sheet returns saved expenses); SnackBar with Undo in `lib/screens/home/home_screen.dart` |
+| 3. Navigation & input | **Anonymous route** + result: `openAddExpense` in `lib/screens/expense_form/open_expense_form.dart`; **named route with arguments** + result: `Routes.editExpense` (`lib/routes.dart`, typed `MaterialPageRoute<Expense>`, switch-pattern on arguments); `ExpenseFormScreen`: Form, TextFormField validation, DropdownButtonFormField, RadioGroup, Checkbox, date & time pickers, `PopScope` + "Discard changes?" AlertDialog; `lib/routes.dart` (unknown route); `lib/widgets/budget_dialog.dart` (AlertDialog + Form + TextFormField validation, `Navigator.pop` returns the value); `lib/widgets/quick_add_sheet.dart` (TextEditingController, bottom sheet returns saved expenses); SnackBar with Undo in `lib/screens/home/home_screen.dart` |
 | 4. State & lists | `setState` (`HomeShell`, ring toggle in `dashboard_header.dart`); lifting state up (`quick_add_sheet.dart` ↔ `parsed_preview_list.dart`); Provider: `MultiProvider` + `ChangeNotifierProxyProvider` in `lib/app.dart`, `lib/providers/`; `ListView.builder` + `Dismissible` in `home_screen.dart` |
 | 5. APIs & JSON | Phase 11 |
-| 6. Local storage & deployment | sqflite CRUD: `lib/data/` (DAOs, repositories, `migrations.dart`); SharedPreferences in Phase 5; release in Phase 14 |
+| 6. Local storage & deployment | sqflite CRUD: `lib/data/` (DAOs, repositories, `migrations.dart`); SharedPreferences: `lib/data/settings_store.dart` + `lib/providers/settings_provider.dart` (theme, currency, default budget, shake, reminder, UI style); release in Phase 14 |
+| 2. Material vs Cupertino | `lib/screens/style_demo/style_demo_screen.dart` (same form built with both widget families) |
 | Dart classes, operators, enums | `lib/models/money.dart` (operator overloading, value equality), `lib/models/payment_method.dart` (enhanced enum), `lib/data/data_exceptions.dart` (sealed class) |
 
 | Rubric criterion | Evidence |
 |---|---|
-| Version control & testing | feature branches merged into `main`; 177 unit/widget tests (94 % line coverage) incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
+| Version control & testing | feature branches merged into `main`; 196 unit/widget tests (95 % line coverage) incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
 | Layout & design | responsive `NavigationBar` ↔ `NavigationRail`, dashboard switches to two columns on tablets/landscape; `CustomPainter` ring (`lib/widgets/safe_to_spend_ring.dart`) with an explicit `AnimationController` + implicit `AnimatedSwitcher`; Material 3 theme, light/dark, custom font, semantics labels |
 | Data persistence | relational SQLite schema (`lib/data/migrations.dart`): many-to-many `expense_split`, FK `RESTRICT`/`CASCADE`/`SET NULL`, CHECK constraints, indices, versioned migrations, transactions, sync queue. Sharing via API in Phase 11 |
 | Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented; repository pattern behind abstract interfaces, dependency injection (`Clock`, `DatabaseFactory`), integer `Money` value type with operator overloading, hand-written UUID v4; rule-based NLP parser with regular expressions incl. look-ahead/look-behind (`lib/parser/`); Dart 3 records and destructuring (`lib/utils/split_calculator.dart`) |
@@ -128,6 +133,9 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 | `meta` | `@immutable` annotation for model classes. |
 | `provider` | State management with `ChangeNotifier` (syllabus unit 4). |
 | `intl` | Money (`Rs 1,00,000`) and time (`3:21 PM`) formatting. |
+| `shared_preferences` | Saves settings on the phone (syllabus unit 6), via `SharedPreferencesWithCache`. |
+| `cupertino_ui` | Official iOS-style widgets for the Material vs Cupertino demo (moved out of the SDK in Flutter 3.47, like `material_ui`). |
+| `shared_preferences_platform_interface` (dev) | Official in-memory SharedPreferences for tests. |
 | `flutter_lints` (dev) | Effective Dart lint rules. |
 | `flutter_test` (dev, SDK) | Unit and widget tests. |
 | `integration_test` (dev, SDK) | Tests that run on a real phone/emulator. |

@@ -108,25 +108,34 @@ class ExpenseDao {
   /// Total spent (minor units) from [from] (inclusive) to [to] (exclusive),
   /// not counting deleted expenses. Uses SQL `SUM`, so SQLite does the
   /// adding instead of loading every row into Dart.
-  Future<int> sumMinor({required DateTime from, required DateTime to}) async {
+  /// Only expenses in [currency] are added (rupees and dollars cannot be
+  /// added together).
+  Future<int> sumMinor({
+    required DateTime from,
+    required DateTime to,
+    required String currency,
+  }) async {
     final List<Map<String, Object?>> rows = await db.rawQuery(
       'SELECT COALESCE(SUM(amount_minor), 0) AS total FROM expense '
-      'WHERE deleted = 0 AND date_time >= ? AND date_time < ?',
-      <Object?>[DbDate.format(from), DbDate.format(to)],
+      'WHERE deleted = 0 AND date_time >= ? AND date_time < ? '
+      'AND currency = ?',
+      <Object?>[DbDate.format(from), DbDate.format(to), currency],
     );
     return rows.first['total']! as int;
   }
 
-  /// Total per category id between [from] and [to] (GROUP BY).
+  /// Total per category id between [from] and [to] (GROUP BY), in
+  /// [currency] only.
   Future<Map<int, int>> totalsByCategory({
     required DateTime from,
     required DateTime to,
+    required String currency,
   }) async {
     final List<Map<String, Object?>> rows = await db.rawQuery(
       'SELECT category_id, SUM(amount_minor) AS total FROM expense '
       'WHERE deleted = 0 AND date_time >= ? AND date_time < ? '
-      'GROUP BY category_id',
-      <Object?>[DbDate.format(from), DbDate.format(to)],
+      'AND currency = ? GROUP BY category_id',
+      <Object?>[DbDate.format(from), DbDate.format(to), currency],
     );
     return <int, int>{
       for (final Map<String, Object?> row in rows)

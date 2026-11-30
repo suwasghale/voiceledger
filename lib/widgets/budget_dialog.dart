@@ -10,21 +10,27 @@ import '../utils/money_format.dart';
 /// is a route, so it can return data exactly like a pushed screen.
 Future<Money?> showBudgetDialog(
   BuildContext context, {
+  String title = 'Monthly budget',
   Money? current,
   String currency = Money.defaultCurrency,
 }) => showDialog<Money>(
   context: context,
-  builder: (_) => BudgetDialog(current: current, currency: currency),
+  builder: (_) =>
+      BudgetDialog(title: title, current: current, currency: currency),
 );
 
 /// An [AlertDialog] with a validated [Form] for the monthly budget.
 class BudgetDialog extends StatefulWidget {
   /// Creates the dialog, pre-filled with [current].
   const BudgetDialog({
+    this.title = 'Monthly budget',
     this.current,
     this.currency = Money.defaultCurrency,
     super.key,
   });
+
+  /// Dialog title.
+  final String title;
 
   /// The budget already set, if any.
   final Money? current;
@@ -77,7 +83,7 @@ class _BudgetDialogState extends State<BudgetDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Monthly budget'),
+      title: Text(widget.title),
       content: Form(
         key: _formKey,
         child: TextFormField(
