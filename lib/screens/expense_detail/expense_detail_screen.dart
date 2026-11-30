@@ -16,6 +16,7 @@ import '../../providers/expense_provider.dart';
 import '../../routes.dart';
 import '../../utils/money_format.dart';
 import '../../widgets/expense_tile.dart';
+import '../../widgets/receipt_section.dart';
 import '../expense_form/open_expense_form.dart';
 import '../people/person_detail_screen.dart';
 import 'expense_actions.dart';
@@ -236,12 +237,7 @@ class _DetailContent extends StatelessWidget {
                 : 'No location saved',
           ),
         ),
-        ListTile(
-          leading: const Icon(Icons.receipt_outlined),
-          title: Text(
-            e.photoPath == null ? 'No receipt photo' : 'Receipt photo',
-          ),
-        ),
+        ReceiptSection(expense: e),
         if (data.splits.isNotEmpty) ...<Widget>[
           const Divider(height: 32),
           Text('Split', style: text.titleMedium),

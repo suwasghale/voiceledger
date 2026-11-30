@@ -13,9 +13,11 @@ import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/location_service.dart';
+import '../../services/photo_service.dart';
 import '../../utils/category_style.dart';
 import '../../utils/location_capture.dart';
 import '../../utils/money_format.dart';
+import '../../widgets/receipt_section.dart';
 import '../expense_detail/expense_actions.dart';
 
 /// The manual add / edit form – the fallback when voice is not handy.
@@ -66,6 +68,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   late bool _recurring;
   late DateTime _dateTime;
   late final LocationCapture _location;
+  late final PhotoService _photos;
+  String? _photoPath; // receipt shown in the form
+  String? _newPhoto; // a photo taken in *this* form (not saved yet)
+  bool _saved = false;
   bool _dirty = false; // has the user changed anything?
   bool _saving = false;
 
@@ -85,6 +91,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     _payment = e?.paymentMethod ?? PaymentMethod.cash;
     _recurring = e?.isRecurring ?? false;
     _dateTime = e?.dateTime ?? now;
+    _photoPath = e?.photoPath;
+    _photos = context.read<PhotoService>();
     // New expenses: start the location lookup early (edits keep theirs).
     _location = LocationCapture(
       context.read<LocationService>(),
@@ -96,6 +104,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   void dispose() {
     _amount.dispose();
     _description.dispose();
+    // Left without saving: the photo taken here is not used by anything.
+    final String? orphan = _newPhoto;
+    if (!_saved && orphan != null) unawaited(_photos.delete(orphan));
     super.dispose();
   }
 
@@ -132,6 +143,25 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     );
   }
 
+  // --------------------------------------------------------- receipt ---
+
+  Future<void> _attachPhoto() async {
+    final PhotoSource? source = await choosePhotoSource(context);
+    if (source == null) return;
+    final String? path = await _photos.takeReceipt(source);
+    if (path == null || !mounted) return;
+    final String? replaced = _newPhoto;
+    _changed(() => _photoPath = _newPhoto = path);
+    // Replacing a photo taken in this form: the first one is not needed.
+    if (replaced != null) await _photos.delete(replaced);
+  }
+
+  void _detachPhoto() {
+    final String? taken = _newPhoto;
+    _changed(() => _photoPath = _newPhoto = null);
+    if (taken != null) unawaited(_photos.delete(taken));
+  }
+
   // ------------------------------------------------------- save/delete ---
 
   Future<void> _save() async {
@@ -158,6 +188,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
           description: _description.text,
           paymentMethod: _payment,
           isRecurring: _recurring,
+          photoPath: _photoPath,
           lat: at?.lat,
           lng: at?.lng,
         ),
@@ -171,9 +202,15 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
           description: _description.text.trim(),
           paymentMethod: _payment,
           isRecurring: _recurring,
+          photoPath: _photoPath,
+          clearPhoto: _photoPath == null,
         ),
       );
+      // The old receipt was replaced or removed: delete its file.
+      final String? old = initial.photoPath;
+      if (old != null && old != _photoPath) await _photos.delete(old);
     }
+    _saved = true;
     _dirty = false;
     navigator.pop(saved); // ← the result goes back to whoever opened us
   }
@@ -211,6 +248,33 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   }
 
   // ------------------------------------------------------------- build ---
+
+  Widget _photoTile() {
+    final String? path = _photoPath;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: path == null
+          ? const Icon(Icons.receipt_long_outlined)
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: ReceiptImage(path: path, height: 40),
+              ),
+            ),
+      title: Text(path == null ? 'Receipt photo' : 'Receipt attached'),
+      subtitle: path == null ? const Text('Optional') : null,
+      trailing: path == null
+          ? const Icon(Icons.add_a_photo_outlined)
+          : IconButton(
+              tooltip: 'Remove photo',
+              icon: const Icon(Icons.close),
+              onPressed: _detachPhoto,
+            ),
+      onTap: () => unawaited(_attachPhoto()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -356,6 +420,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     trailing: const Icon(Icons.edit_calendar),
                     onTap: () => unawaited(_pickDateTime()),
                   ),
+                  _photoTile(),
                   const SizedBox(height: 24),
                   FilledButton.icon(
                     onPressed: _saving ? null : () => unawaited(_save()),
