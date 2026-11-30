@@ -5,6 +5,7 @@ import '../data/repositories/expense_repository.dart';
 import '../data/repositories/person_repository.dart';
 import '../models/expense.dart';
 import '../models/expense_draft.dart';
+import '../models/expense_split.dart';
 import '../models/money.dart';
 import '../models/parsed_expense.dart';
 import '../models/person.dart';
@@ -182,6 +183,22 @@ class ExpenseProvider extends ChangeNotifier {
     await _expenses.delete(expense.id!);
     _revision++;
     await load();
+  }
+
+  /// Marks shares as paid back (or not). Used by "Mark as settled" and the
+  /// per-expense check boxes on a person's page.
+  Future<void> setSettled(Iterable<ExpenseSplit> splits, {
+    required bool settled,
+  }) async {
+    for (final ExpenseSplit s in splits) {
+      await _expenses.setSettled(
+        expenseId: s.expenseId,
+        personId: s.personId,
+        settled: settled,
+      );
+    }
+    _revision++; // People, History and details reload
+    notifyListeners();
   }
 
   /// Brings back expenses removed by [delete] (the SnackBar's "Undo").

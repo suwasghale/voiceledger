@@ -53,6 +53,12 @@ class FakeCategoryRepository implements CategoryRepository {
 
 /// In-memory people.
 class FakePersonRepository implements PersonRepository {
+  /// Creates the fake; [hasSplits] mimics the database's foreign key.
+  FakePersonRepository({this.hasSplits});
+
+  /// Returns true when a person still has splits (cannot be deleted).
+  bool Function(int personId)? hasSplits;
+
   final List<Person> _items = <Person>[];
 
   @override
@@ -95,8 +101,12 @@ class FakePersonRepository implements PersonRepository {
   }
 
   @override
-  Future<void> delete(int id) async =>
-      _items.removeWhere((Person p) => p.id == id);
+  Future<void> delete(int id) async {
+    final Person? p = await getById(id);
+    if (p == null) throw NotFoundException('Person $id');
+    if (hasSplits?.call(id) ?? false) throw PersonHasSplitsException(p.name);
+    _items.removeWhere((Person p) => p.id == id);
+  }
 }
 
 /// In-memory budgets, keyed by month.
@@ -113,9 +123,12 @@ class FakeBudgetRepository implements BudgetRepository {
 }
 
 /// A complete set of fake repositories for widget tests.
-AppRepositories fakeRepositories({Clock? clock}) => AppRepositories(
-  expenses: FakeExpenseRepository(clock: clock),
-  categories: FakeCategoryRepository(),
-  people: FakePersonRepository(),
-  budgets: FakeBudgetRepository(),
-);
+AppRepositories fakeRepositories({Clock? clock}) {
+  final FakeExpenseRepository expenses = FakeExpenseRepository(clock: clock);
+  return AppRepositories(
+    expenses: expenses,
+    categories: FakeCategoryRepository(),
+    people: FakePersonRepository(hasSplits: expenses.personHasSplits),
+    budgets: FakeBudgetRepository(),
+  );
+}

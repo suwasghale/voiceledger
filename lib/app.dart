@@ -6,6 +6,7 @@ import 'data/app_repositories.dart';
 import 'providers/budget_provider.dart';
 import 'providers/category_provider.dart';
 import 'providers/expense_provider.dart';
+import 'providers/people_provider.dart';
 import 'providers/settings_provider.dart';
 import 'routes.dart';
 import 'services/share_service.dart';
@@ -88,6 +89,20 @@ class VoiceLedgerApp extends StatelessWidget {
                       defaultBudget: s.defaultBudget,
                     )
                     ..updateSpending(month: e.monthSpent, today: e.todaySpent),
+        ),
+        // People and balances: reloads when expenses or the currency change.
+        ChangeNotifierProxyProvider2<
+          SettingsProvider,
+          ExpenseProvider,
+          PeopleProvider
+        >(
+          create: (_) => PeopleProvider(
+            people: repositories.people,
+            expenses: repositories.expenses,
+          ),
+          update:
+              (_, SettingsProvider s, ExpenseProvider e, PeopleProvider? p) =>
+                  p!..update(revision: e.revision, currency: s.currency),
         ),
       ],
       // Builder gives us a context *below* the providers, so we can watch
