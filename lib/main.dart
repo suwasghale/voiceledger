@@ -12,6 +12,7 @@ import 'data/app_repositories.dart';
 import 'data/database_helper.dart';
 import 'data/settings_store.dart';
 import 'providers/settings_provider.dart';
+import 'services/app_services.dart';
 
 Future<void> main() async {
   // Needed before using plugins (sqflite, shared_preferences) before runApp.
@@ -29,6 +30,8 @@ Future<void> main() async {
   runApp(
     VoiceLedgerApp(
       repositories: AppRepositories.sqlite(database),
+      // Speech, share, sensors, location, reminders: our Kotlin channels.
+      services: AppServices.platform(),
       settings: SettingsProvider(store),
     ),
   );

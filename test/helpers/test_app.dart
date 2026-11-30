@@ -3,10 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:voiceledger/app.dart';
 import 'package:voiceledger/data/app_repositories.dart';
 import 'package:voiceledger/providers/settings_provider.dart';
-import 'package:voiceledger/services/share_service.dart';
-import 'package:voiceledger/services/speech_service.dart';
 
 import '../fakes/fake_repositories.dart';
+import '../fakes/fake_services.dart';
 import '../fakes/fake_share_service.dart';
 import '../fakes/fake_speech_service.dart';
 import '../fakes/memory_settings_store.dart';
@@ -19,26 +18,31 @@ void useScreen(WidgetTester tester, Size size) {
   addTearDown(tester.view.reset);
 }
 
-/// Builds the whole app with in-memory fake repositories, in-memory
-/// settings and a fixed clock ([testNow] unless [now] is given), then
-/// waits until the first load and all animations have finished.
+/// Builds the whole app with in-memory fake repositories, fake native
+/// services, in-memory settings and a fixed clock ([testNow] unless [now]
+/// is given), then waits until the first load and animations have finished.
+///
+/// Pass [services] to inspect the fakes; [share] / [speech] are shortcuts
+/// kept for older tests.
 Future<AppRepositories> pumpApp(
   WidgetTester tester, {
   AppRepositories? repositories,
   SettingsProvider? settings,
-  ShareService? share,
-  SpeechService? speech,
+  FakeServices? services,
+  FakeShareService? share,
+  FakeSpeechService? speech,
   DateTime? now,
 }) async {
   final DateTime fixedNow = now ?? testNow;
   final AppRepositories repos =
       repositories ?? fakeRepositories(clock: () => fixedNow);
+  final FakeServices fakes =
+      services ?? FakeServices(share: share, speech: speech);
   await tester.pumpWidget(
     VoiceLedgerApp(
       repositories: repos,
+      services: fakes.app,
       settings: settings ?? SettingsProvider(MemorySettingsStore()),
-      share: share ?? FakeShareService(),
-      speech: speech ?? FakeSpeechService(),
       clock: () => fixedNow,
     ),
   );
