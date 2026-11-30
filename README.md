@@ -47,7 +47,7 @@ Status: ✅ done · 🔜 planned
 | People with net balances ("Aarav owes you Rs 425"), person page with shared expenses, Settle up message via the share sheet, mark as settled (all or per expense) with Undo, add/edit/delete people, tablet master–detail | 7 | ✅ |
 | Voice capture: Android `SpeechRecognizer` in Kotlin behind a MethodChannel + **EventChannel** (live partial text, loudness), runtime mic permission, pulsing mic (CustomPainter ripples), live parsing while you speak, editable confirmation cards, haptics, Undo, speech language setting | 8 | ✅ |
 | **Shake to log** (accelerometer EventChannel + tested `ShakeDetector`: threshold, two jolts, cooldown; sensor off in background), **GPS/network location** saved with expenses (`LocationManager`, permission on demand), **daily reminder** (AlarmManager + notification + boot receiver; tapping it opens voice capture via a Kotlin → Dart call) | 9 | ✅ |
-| Receipt photo (camera), spending map | 10 | 🔜 |
+| **Receipt photos** with the camera or gallery (`image_picker`), copied into the app's private folder (`path_provider`), thumbnail + full-screen pinch-zoom viewer (Hero + `InteractiveViewer`), replace/remove with file clean-up, attach from the form. **Spending map**: Google Maps with category-coloured markers when a Maps key is configured, otherwise our own offline map (`CustomPainter`: metre grid, scale bar, dots sized by amount, tap to select) + "Open in Maps" through our Kotlin channel (`geo:` intent); This month / All time; map + list side by side on tablets | 10 | ✅ |
 | Sync & sharing with our own Django REST API | 11 | 🔜 |
 | Android home-screen widget | 12 | 🔜 |
 | App icon, splash screen, release build | 14 | 🔜 |
@@ -127,6 +127,12 @@ safe today = allowance − spent today.
 |---|---|---|---|
 | <img src="docs/screenshots/phase9-shake-opened-voice.png" width="180"> | <img src="docs/screenshots/phase9-location-saved.png" width="180"> | <img src="docs/screenshots/phase9-reminder-notification.png" width="180"> | <img src="docs/screenshots/phase9-notification-permission.png" width="180"> |
 
+| Offline spending map | Receipt on an expense | Full-screen receipt | "Open in Maps" (geo: intent) |
+|---|---|---|---|
+| <img src="docs/screenshots/phase10-offline-map.png" width="180"> | <img src="docs/screenshots/phase10-receipt.png" width="180"> | <img src="docs/screenshots/phase10-receipt-viewer.png" width="180"> | <img src="docs/screenshots/phase10-open-in-maps.png" width="180"> |
+
+*(The blocky receipt is the emulator's fake camera picture.)*
+
 Tablet master–detail History:
 
 <img src="docs/screenshots/phase6-tablet-two-pane.png" width="600">
@@ -168,12 +174,12 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 
 | Rubric criterion | Evidence |
 |---|---|
-| Version control & testing | feature branches merged into `main`; 285 unit/widget tests (95 % line coverage) incl. shake-detection rules, sensor/location/reminder channel tests, lifecycle (sensor off in background) and Kotlin → Dart launch-action tests, incl. EventChannel/MethodChannel tests with mocked native side, voice state-machine and capture-sheet tests with a fake recogniser, incl. balance, settle-up message and people-screen tests, incl. platform-channel tests with a mocked native side, master–detail and Hero tests, incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
+| Version control & testing | feature branches merged into `main`; 310 unit/widget tests (94 % line coverage) incl. map projection maths and tap hit-testing, receipt add/replace/remove/orphan clean-up with a fake photo service, photo storage on real temp files, map channel tests, shake-detection rules, sensor/location/reminder channel tests, lifecycle (sensor off in background) and Kotlin → Dart launch-action tests, incl. EventChannel/MethodChannel tests with mocked native side, voice state-machine and capture-sheet tests with a fake recogniser, incl. balance, settle-up message and people-screen tests, incl. platform-channel tests with a mocked native side, master–detail and Hero tests, incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
 | Layout & design | tablet **master–detail** History (`history_screen.dart`), `Hero` transition list → detail, grid that adds columns on wide screens, `TweenAnimationBuilder` category bars; responsive `NavigationBar` ↔ `NavigationRail`, dashboard switches to two columns on tablets/landscape; `CustomPainter` ring (`lib/widgets/safe_to_spend_ring.dart`) with an explicit `AnimationController` + implicit `AnimatedSwitcher`; Material 3 theme, light/dark, custom font, semantics labels |
 | Data persistence (Phase 7) | many-to-many `expense_split` drives People balances: `lib/providers/people_provider.dart` joins person → splits → expenses; settle flags written per split |
 | Data persistence | relational SQLite schema (`lib/data/migrations.dart`): many-to-many `expense_split`, FK `RESTRICT`/`CASCADE`/`SET NULL`, CHECK constraints, indices, versioned migrations, transactions, sync queue. Sharing via API in Phase 11 |
 | Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented; repository pattern behind abstract interfaces, dependency injection (`Clock`, `DatabaseFactory`), integer `Money` value type with operator overloading, hand-written UUID v4; rule-based NLP parser with regular expressions incl. look-ahead/look-behind (`lib/parser/`); Dart 3 records and destructuring (`lib/utils/split_calculator.dart`); **Kotlin platform channel** `MethodChannel` ↔ `android/app/src/main/kotlin/.../channels/ShareChannel.kt` (`lib/services/share_service.dart`); switch expressions with type patterns for route arguments (`lib/routes.dart`) |
-| Hardware & sensors | **Microphone** (native speech recognition, loudness animation, runtime permission) – Phase 8; **vibration** (haptic feedback); **accelerometer** shake-to-log (`AccelerometerChannel.kt`, `lib/utils/shake_detector.dart`, `lib/widgets/app_triggers.dart`); **GPS / network location** (`LocationChannel.kt`, `lib/utils/location_capture.dart`); **alarms + notifications** (`reminder/Reminders.kt`) – Phase 9; camera in Phase 10. All sensors behind runtime permissions requested only when the user turns the feature on |
+| Hardware & sensors | **Microphone** (native speech recognition, loudness animation, runtime permission) – Phase 8; **vibration** (haptic feedback); **accelerometer** shake-to-log (`AccelerometerChannel.kt`, `lib/utils/shake_detector.dart`, `lib/widgets/app_triggers.dart`); **GPS / network location** (`LocationChannel.kt`, `lib/utils/location_capture.dart`); **alarms + notifications** (`reminder/Reminders.kt`) – Phase 9; **camera** receipt photos (`lib/services/photo_service.dart`, `lib/widgets/receipt_section.dart`) and **maps** (`lib/screens/map/map_screen.dart`, `lib/widgets/offline_map.dart`, `AppChannel.kt` → `geo:` intent) – Phase 10. All sensors behind runtime permissions requested only when the user turns the feature on |
 
 ## Packages
 
@@ -192,6 +198,9 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 | `flutter_lints` (dev) | Effective Dart lint rules. |
 | `flutter_test` (dev, SDK) | Unit and widget tests. |
 | `integration_test` (dev, SDK) | Tests that run on a real phone/emulator. |
+| `image_picker` | Official flutter.dev plugin: opens Android's camera app (or the photo picker) for receipt photos. The camera app takes the picture, so no CAMERA permission is needed. |
+| `path_provider` | Official flutter.dev plugin: the app's private documents folder, where receipt photos are kept. |
+| `google_maps_flutter` | Official flutter.dev plugin: the Google map on the Map tab. Only used when a Maps API key is configured (see *Google Maps key* below); without a key the app uses its own offline map. |
 | `sqflite_common_ffi` (dev) | Runs real SQLite on the laptop so database tests run with `flutter test` (test-only; approved). |
 
 More packages are added (and justified here) only when a phase needs them.
@@ -206,6 +215,21 @@ flutter analyze
 flutter test
 flutter run            # on a connected phone or a running emulator
 ```
+
+### Google Maps key (optional)
+
+The app works without one (offline map + "Open in Maps"). To see the real
+Google map, put your own key in `android/local.properties`, which git ignores,
+so the key is never committed:
+
+```properties
+MAPS_API_KEY=your-key-here
+```
+
+`android/app/build.gradle.kts` reads it into the manifest placeholder
+`${MAPS_API_KEY}`; `AppChannel.kt` (`hasMapsKey`) tells Dart whether a key is
+present, and the Map tab picks Google Maps or the offline map. Get a key
+(Maps SDK for Android) at https://developers.google.com/maps/documentation/android-sdk/get-api-key.
 
 ## Licence & credits
 

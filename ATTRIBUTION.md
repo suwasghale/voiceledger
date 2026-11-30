@@ -33,3 +33,9 @@ Code that follows an example from documentation cites the URL in a comment next 
 | LocationManager | https://developer.android.com/reference/android/location/LocationManager |
 | Scheduling alarms | https://developer.android.com/develop/background-work/services/alarms/schedule |
 | Building notifications | https://developer.android.com/develop/ui/views/notifications/build-notification |
+| image_picker | https://pub.dev/packages/image_picker |
+| path_provider (app documents folder) | https://pub.dev/packages/path_provider |
+| google_maps_flutter (setup, API key in manifest) | https://pub.dev/packages/google_maps_flutter |
+| Maps API key from `local.properties` | https://developers.google.com/maps/documentation/android-sdk/secrets-gradle-plugin |
+| `geo:` URI intent (open a place in a maps app) | https://developer.android.com/guide/components/intents-common#Maps |
+| Equirectangular projection | https://en.wikipedia.org/wiki/Equirectangular_projection |
