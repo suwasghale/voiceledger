@@ -1,8 +1,13 @@
 package com.suwasghale.voiceledger
 
+import android.content.Intent
+import com.suwasghale.voiceledger.channels.AccelerometerChannel
+import com.suwasghale.voiceledger.channels.AppChannel
+import com.suwasghale.voiceledger.channels.LocationChannel
 import com.suwasghale.voiceledger.channels.PermissionHelper
 import com.suwasghale.voiceledger.channels.ShareChannel
 import com.suwasghale.voiceledger.channels.SpeechChannel
+import com.suwasghale.voiceledger.reminder.ReminderChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -16,6 +21,8 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private lateinit var permissions: PermissionHelper
     private var speech: SpeechChannel? = null
+    private var accelerometer: AccelerometerChannel? = null
+    private val app = AppChannel()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -23,6 +30,19 @@ class MainActivity : FlutterActivity() {
         permissions = PermissionHelper(this)
         ShareChannel(this).register(messenger)
         speech = SpeechChannel(this, permissions).also { it.register(messenger) }
+        accelerometer = AccelerometerChannel(this).also { it.register(messenger) }
+        LocationChannel(this, permissions).register(messenger)
+        ReminderChannel(this, permissions).register(messenger)
+        app.register(messenger)
+        // Was the app started by tapping the reminder notification?
+        app.handleIntent(intent, appRunning = false)
+    }
+
+    /** The app was already open and a notification tap brought it back. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        app.handleIntent(intent, appRunning = true)
     }
 
     /** Android delivers the answer of a permission dialog here. */
@@ -35,9 +55,10 @@ class MainActivity : FlutterActivity() {
         this.permissions.onRequestPermissionsResult(requestCode, grantResults)
     }
 
-    /** Release the microphone when the app is closed. */
+    /** Release the microphone and the sensor when the app is closed. */
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         speech?.destroy()
+        accelerometer?.stop()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

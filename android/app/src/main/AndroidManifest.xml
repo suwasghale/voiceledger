@@ -2,6 +2,13 @@
     <!-- Microphone, for voice capture. A "dangerous" permission: the user
          must also allow it at runtime (see PermissionHelper.kt). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Location saved with an expense (runtime permission, optional). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- Daily reminder: notifications (runtime permission on Android 13+)
+         and re-setting the alarm after the phone restarts. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <application
         android:label="VoiceLedger"
@@ -29,6 +36,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Daily reminder: the alarm wakes this receiver (only our app may
+             send to it), and this one re-sets the alarm after a restart. -->
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false"/>
+        <receiver
+            android:name=".reminder.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
