@@ -1,0 +1,35 @@
+# Static analysis settings for VoiceLedger.
+#
+# `flutter analyze` (and the editor) uses this file. We start from the
+# official Flutter lint set, which follows the Effective Dart style guide
+# (https://dart.dev/effective-dart), and switch on a few stricter rules.
+# Goal: `flutter analyze` reports "No issues found!" at the end of every phase.
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - backend/**
+  language:
+    # Catch places where a type silently becomes `dynamic`.
+    strict-casts: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    # Documentation: every public class/function gets a /// comment.
+    public_member_api_docs: true
+    # Style and safety.
+    always_declare_return_types: true
+    prefer_single_quotes: true
+    prefer_final_locals: true
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    require_trailing_commas: true
+    sort_child_properties_last: true
+    unawaited_futures: true
+    avoid_print: true
+    directives_ordering: true
+    use_super_parameters: true
