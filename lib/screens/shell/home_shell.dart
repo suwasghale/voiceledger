@@ -1,0 +1,209 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../routes.dart';
+import '../../utils/breakpoints.dart';
+import '../categories/categories_screen.dart';
+import '../history/history_screen.dart';
+import '../home/home_screen.dart';
+import '../map/map_screen.dart';
+import '../people/people_screen.dart';
+
+/// One tab of the [HomeShell]: its label, icons and page.
+class ShellDestination {
+  /// Creates a tab description.
+  const ShellDestination({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+    required this.page,
+  });
+
+  /// Text under the icon and in the app bar.
+  final String label;
+
+  /// Icon when the tab is not selected (outlined style).
+  final IconData icon;
+
+  /// Icon when the tab is selected (filled style).
+  final IconData selectedIcon;
+
+  /// The screen shown for this tab.
+  final Widget page;
+}
+
+/// The main screen: an app bar, the current tab, and tab navigation.
+///
+/// It is a [StatefulWidget] because it remembers *which tab is selected*
+/// (`_selectedIndex`). Changing that number with [State.setState] tells
+/// Flutter to rebuild the screen.
+///
+/// The layout adapts to the available width (see [Breakpoints]):
+/// * phone portrait → [NavigationBar] at the bottom;
+/// * phone landscape / tablet → [NavigationRail] on the left, which leaves
+///   more vertical space for content.
+class HomeShell extends StatefulWidget {
+  /// Creates the main screen.
+  const HomeShell({super.key});
+
+  /// The five tabs, in order.
+  static const List<ShellDestination> destinations = <ShellDestination>[
+    ShellDestination(
+      label: 'Home',
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
+      page: HomeScreen(),
+    ),
+    ShellDestination(
+      label: 'History',
+      icon: Icons.receipt_long_outlined,
+      selectedIcon: Icons.receipt_long,
+      page: HistoryScreen(),
+    ),
+    ShellDestination(
+      label: 'Categories',
+      icon: Icons.grid_view_outlined,
+      selectedIcon: Icons.grid_view_rounded,
+      page: CategoriesScreen(),
+    ),
+    ShellDestination(
+      label: 'People',
+      icon: Icons.people_outline,
+      selectedIcon: Icons.people,
+      page: PeopleScreen(),
+    ),
+    ShellDestination(
+      label: 'Map',
+      icon: Icons.map_outlined,
+      selectedIcon: Icons.map,
+      page: MapScreen(),
+    ),
+  ];
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  /// Index of the selected tab in [HomeShell.destinations].
+  int _selectedIndex = 0;
+
+  void _onDestinationSelected(int index) {
+    // setState = "this value changed, please rebuild me".
+    setState(() => _selectedIndex = index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const List<ShellDestination> tabs = HomeShell.destinations;
+
+    // IndexedStack keeps every tab alive and only *shows* the selected one,
+    // so a tab keeps its scroll position when you switch away and back.
+    final Widget pages = IndexedStack(
+      index: _selectedIndex,
+      children: <Widget>[for (final ShellDestination tab in tabs) tab.page],
+    );
+
+    // LayoutBuilder tells us how much space we have, so we can choose a
+    // phone or tablet layout.
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final ScreenSize size = Breakpoints.fromWidth(constraints.maxWidth);
+        final bool useRail = size != ScreenSize.compact;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(tabs[_selectedIndex].label),
+            actions: <Widget>[
+              IconButton(
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => Navigator.pushNamed(context, Routes.settings),
+              ),
+            ],
+          ),
+          body: useRail
+              ? Row(
+                  children: <Widget>[
+                    _ScrollableRail(
+                      selectedIndex: _selectedIndex,
+                      onSelected: _onDestinationSelected,
+                      extended: size == ScreenSize.expanded,
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: pages),
+                  ],
+                )
+              : pages,
+          bottomNavigationBar: useRail
+              ? null
+              : NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: _onDestinationSelected,
+                  destinations: <Widget>[
+                    for (final ShellDestination tab in tabs)
+                      NavigationDestination(
+                        icon: Icon(tab.icon),
+                        selectedIcon: Icon(tab.selectedIcon),
+                        label: tab.label,
+                      ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
+
+/// A [NavigationRail] that can scroll when the screen is short.
+///
+/// A phone in landscape is only ~360 dp tall; five rail items plus the app
+/// bar would not fit and Flutter would show an "overflow" stripe. Wrapping
+/// the rail in a scroll view fixes that, and the [IntrinsicHeight] +
+/// minimum height keep it full-height on tall screens.
+class _ScrollableRail extends StatelessWidget {
+  const _ScrollableRail({
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.extended,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  /// Extended rails show the label next to the icon (wide tablets).
+  final bool extended;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool short = constraints.maxHeight < Breakpoints.shortHeight;
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: IntrinsicHeight(
+              child: NavigationRail(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: onSelected,
+                extended: extended,
+                // Labels under icons need extra height, so hide them when
+                // the screen is short (they still exist for screen readers).
+                labelType: extended || short
+                    ? NavigationRailLabelType.none
+                    : NavigationRailLabelType.all,
+                destinations: <NavigationRailDestination>[
+                  for (final ShellDestination tab in HomeShell.destinations)
+                    NavigationRailDestination(
+                      icon: Icon(tab.icon),
+                      selectedIcon: Icon(tab.selectedIcon),
+                      label: Text(tab.label),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
