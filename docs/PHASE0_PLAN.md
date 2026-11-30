@@ -7,6 +7,12 @@ Changes made during Phase 1:
 - Flutter 3.47+ moved Material widgets to the official **`material_ui`** package (and Cupertino to **`cupertino_ui`**). `package:flutter/material.dart` is deprecated, so we import `package:material_ui/material_ui.dart` – same API.
 - Theme lives in `lib/theme/app_theme.dart`.
 
+Changes made during Phase 2:
+- `sync_queue.entity` is `expense | person` (an expense's splits travel with the expense, so there is no separate `split` entity).
+- New `ExpenseDraft` model: what the form/parser hands to the repository before an expense has an id, UUID and timestamps.
+- Person deletions are local only (allowed only when the person has no splits), so they are not queued for sync.
+- Dates are stored as fixed-length ISO-8601 UTC text (millisecond precision) so text order = date order in SQL.
+
 Assessment: SQA J6TK 04 *Mobile Application Development* (SCQF 7, LCCI GQ Diploma in Computing & IT).
 Target: Android phone **and** tablet, portrait **and** landscape. iOS not required.
 
@@ -233,7 +239,7 @@ erDiagram
   }
   SYNC_QUEUE {
     int id PK
-    text entity "expense|person|split"
+    text entity "expense|person"
     int entity_id
     text op "insert|update|delete"
     text created_at
