@@ -44,7 +44,7 @@ Status: ✅ done · 🔜 planned
 | Manual add/edit form (validation, dropdown, radio, checkbox, date/time pickers, discard dialog), Settings saved with SharedPreferences (budget, currency, keywords, theme, reminder, shake), Material vs Cupertino demo | 5 | ✅ |
 | History grouped by day with search + category filter, long-press menu (edit / share / delete), expense detail with Hero, Categories GridView with monthly totals, tablet master–detail | 6 | ✅ |
 | Share through Android's share sheet via our own Kotlin platform channel (`ShareChannel.kt`) | 6 | ✅ |
-| People & bill splits, settle up via share sheet | 7 | 🔜 |
+| People with net balances ("Aarav owes you Rs 425"), person page with shared expenses, Settle up message via the share sheet, mark as settled (all or per expense) with Undo, add/edit/delete people, tablet master–detail | 7 | ✅ |
 | Voice capture with Android's native speech recogniser (Kotlin platform channel) | 8 | 🔜 |
 | Shake to log, GPS location, daily reminder | 9 | 🔜 |
 | Receipt photo (camera), spending map | 10 | 🔜 |
@@ -84,6 +84,10 @@ safe today = allowance − spent today.
 | History | Expense detail | Categories | Native share sheet |
 |---|---|---|---|
 | <img src="docs/screenshots/phase6-history.png" width="180"> | <img src="docs/screenshots/phase6-detail.png" width="180"> | <img src="docs/screenshots/phase6-categories.png" width="180"> | <img src="docs/screenshots/phase6-share-sheet.png" width="180"> |
+
+| People | Person page | Settle up (share sheet) |
+|---|---|---|
+| <img src="docs/screenshots/phase7-people.png" width="200"> | <img src="docs/screenshots/phase7-person.png" width="200"> | <img src="docs/screenshots/phase7-settle-up.png" width="200"> |
 
 Tablet master–detail History:
 
@@ -126,8 +130,9 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 
 | Rubric criterion | Evidence |
 |---|---|
-| Version control & testing | feature branches merged into `main`; 214 unit/widget tests (95 % line coverage) incl. platform-channel tests with a mocked native side, master–detail and Hero tests, incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
+| Version control & testing | feature branches merged into `main`; 234 unit/widget tests (94 % line coverage) incl. balance, settle-up message and people-screen tests, incl. platform-channel tests with a mocked native side, master–detail and Hero tests, incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
 | Layout & design | tablet **master–detail** History (`history_screen.dart`), `Hero` transition list → detail, grid that adds columns on wide screens, `TweenAnimationBuilder` category bars; responsive `NavigationBar` ↔ `NavigationRail`, dashboard switches to two columns on tablets/landscape; `CustomPainter` ring (`lib/widgets/safe_to_spend_ring.dart`) with an explicit `AnimationController` + implicit `AnimatedSwitcher`; Material 3 theme, light/dark, custom font, semantics labels |
+| Data persistence (Phase 7) | many-to-many `expense_split` drives People balances: `lib/providers/people_provider.dart` joins person → splits → expenses; settle flags written per split |
 | Data persistence | relational SQLite schema (`lib/data/migrations.dart`): many-to-many `expense_split`, FK `RESTRICT`/`CASCADE`/`SET NULL`, CHECK constraints, indices, versioned migrations, transactions, sync queue. Sharing via API in Phase 11 |
 | Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented; repository pattern behind abstract interfaces, dependency injection (`Clock`, `DatabaseFactory`), integer `Money` value type with operator overloading, hand-written UUID v4; rule-based NLP parser with regular expressions incl. look-ahead/look-behind (`lib/parser/`); Dart 3 records and destructuring (`lib/utils/split_calculator.dart`); **Kotlin platform channel** `MethodChannel` ↔ `android/app/src/main/kotlin/.../channels/ShareChannel.kt` (`lib/services/share_service.dart`); switch expressions with type patterns for route arguments (`lib/routes.dart`) |
 | Hardware & sensors | Phases 8–10 |
