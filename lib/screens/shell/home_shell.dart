@@ -10,7 +10,7 @@ import '../expense_form/open_expense_form.dart';
 import '../history/history_screen.dart';
 import '../home/home_screen.dart';
 import '../map/map_screen.dart';
-import '../people/people_screen.dart';
+import '../people/people_screen.dart' show PeopleScreen, addPersonWithDialog;
 
 /// One tab of the [HomeShell]: its label, icons and page.
 class ShellDestination {
@@ -123,6 +123,12 @@ class _HomeShellState extends State<HomeShell> {
                   tooltip: 'Add expense with the form',
                   icon: const Icon(Icons.add_circle_outline),
                   onPressed: () => unawaited(openAddExpense(context)),
+                ),
+              if (_selectedIndex == 3)
+                IconButton(
+                  tooltip: 'Add person',
+                  icon: const Icon(Icons.person_add_alt),
+                  onPressed: () => unawaited(addPersonWithDialog(context)),
                 ),
               IconButton(
                 tooltip: 'Settings',

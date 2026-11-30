@@ -6,6 +6,7 @@ import 'screens/expense_detail/expense_detail_screen.dart';
 import 'screens/expense_form/expense_form_screen.dart';
 import 'screens/history/history_screen.dart';
 import 'screens/not_found_screen.dart';
+import 'screens/people/person_detail_screen.dart';
 import 'screens/settings/keywords_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'screens/shell/home_shell.dart';
@@ -37,6 +38,10 @@ abstract final class Routes {
 
   /// History filtered to one category. **Argument:** the [Category].
   static const String history = '/history';
+
+  /// One person's balance and shared expenses. **Argument:**
+  /// [PersonDetailArgs].
+  static const String personDetail = '/people/detail';
 }
 
 /// Turns a route name (plus optional arguments) into a page.
@@ -67,6 +72,13 @@ abstract final class AppRouter {
       },
       Routes.history => switch (settings.arguments) {
         final Category c => _page<void>(HistoryScreen(category: c), settings),
+        _ => _notFound(settings),
+      },
+      Routes.personDetail => switch (settings.arguments) {
+        final PersonDetailArgs a => _page<void>(
+          PersonDetailScreen(args: a),
+          settings,
+        ),
         _ => _notFound(settings),
       },
       _ => _notFound(settings),
