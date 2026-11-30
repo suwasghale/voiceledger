@@ -23,12 +23,24 @@ dependencies:
   material_ui: ^1.11.1
   # iOS-style icon font, used by the Cupertino demo screen.
   cupertino_icons: ^1.0.8
+  # Local SQLite database (relational data: expenses, people, splits…).
+  sqflite: ^2.4.6
+  # Joins folder + file names safely ("databases" + "voiceledger.db").
+  path: ^1.9.1
+  # Annotations such as @immutable for our model classes (dart.dev).
+  meta: ^1.19.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # End-to-end tests that run on a real phone/emulator (integration_test/).
+  integration_test:
+    sdk: flutter
   # Recommended lint rules (Effective Dart), enabled in analysis_options.yaml.
   flutter_lints: ^6.0.0
+  # Runs the real SQLite engine on the laptop, so database tests work with
+  # `flutter test` without a phone. Test-only (approved in Phase 0).
+  sqflite_common_ffi: ^2.4.7
 
 flutter:
   # Bundles the Material Icons font so Icon(Icons.mic) works.
