@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------
+# VoiceLedger .gitignore  –  Flutter app (root) + Django API (/backend)
+# Rule of thumb: commit source code, never build output or secrets.
+# ---------------------------------------------------------------
+
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+Thumbs.db
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code: keep shared launch configs, ignore personal settings
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Flutter / Dart / Pub
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+.widget_preview/
+
+# Symbolication / obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android build output
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Secrets: NEVER commit these
+# (local.properties holds the SDK path and the Google Maps API key)
+**/local.properties
+**/key.properties
+**/*.keystore
+**/*.jks
+.env
+.env.*
+!.env.example
+
+# Django / Python backend
+backend/.venv/
+backend/venv/
+**/__pycache__/
+*.py[cod]
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+backend/.coverage
+backend/htmlcov/
+.pytest_cache/
+.ruff_cache/
