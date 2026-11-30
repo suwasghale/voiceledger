@@ -26,15 +26,27 @@ class ExpenseProvider extends ChangeNotifier {
     required this._expenses,
     required this._people,
     this._clock = systemClock,
-    this.currency = Money.defaultCurrency,
+    this._currency = Money.defaultCurrency,
   });
 
   final ExpenseRepository _expenses;
   final PersonRepository _people;
   final Clock _clock;
+  String _currency;
 
-  /// Currency of new expenses and totals.
-  final String currency;
+  /// Currency of new expenses and totals (from Settings).
+  String get currency => _currency;
+
+  /// Called by the proxy provider when the currency setting changes.
+  ///
+  /// The reload is started in a *microtask* (right after the current
+  /// build) because providers must not notify listeners in the middle of
+  /// building the widget tree.
+  void updateCurrency(String currency) {
+    if (currency == _currency) return;
+    _currency = currency;
+    Future<void>.microtask(load);
+  }
 
   /// The clock this provider uses for "today", shared with the parser so
   /// everything agrees on what "now" is.
@@ -92,16 +104,26 @@ class ExpenseProvider extends ChangeNotifier {
     _todaySpent = await _expenses.totalSpent(
       from: CalendarUtils.startOfDay(now),
       to: CalendarUtils.endOfDay(now),
+      currency: _currency,
     );
     _monthSpent = await _expenses.totalSpent(
       from: CalendarUtils.startOfMonth(now),
       to: CalendarUtils.endOfMonth(now),
+      currency: _currency,
     );
   }
 
-  /// Saves one expense from the manual form (Phase 5).
+  /// Saves one expense from the manual form.
   Future<Expense> addDraft(ExpenseDraft draft) async {
     final Expense saved = await _expenses.add(draft);
+    _revision++;
+    await load();
+    return saved;
+  }
+
+  /// Saves changes made in the edit form.
+  Future<Expense> update(Expense expense) async {
+    final Expense saved = await _expenses.update(expense);
     _revision++;
     await load();
     return saved;
@@ -121,7 +143,7 @@ class ExpenseProvider extends ChangeNotifier {
       final Person? payer = item.paidBy == null
           ? null
           : await _people.findOrCreate(item.paidBy!);
-      final Money amount = Money(item.amount.minor, currency: currency);
+      final Money amount = Money(item.amount.minor, currency: _currency);
 
       saved.add(
         await _expenses.add(

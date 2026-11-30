@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../models/money.dart';
 import '../../providers/budget_provider.dart';
 import '../../providers/expense_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/budget_calculator.dart';
 import '../../utils/money_format.dart';
@@ -31,7 +32,9 @@ class _DashboardHeaderState extends State<DashboardHeader> {
     final BudgetProvider budgets = context.read<BudgetProvider>();
     final Money? amount = await showBudgetDialog(
       context,
-      current: budgets.budget?.amount,
+      title: 'Budget for this month',
+      current: budgets.budget,
+      currency: context.read<SettingsProvider>().currency,
     );
     if (amount != null) await budgets.setBudget(amount);
   }
@@ -58,8 +61,8 @@ class _DashboardHeaderState extends State<DashboardHeader> {
                 _Stat(label: 'Spent today', value: expenses.todaySpent),
                 _Stat(label: 'This month', value: expenses.monthSpent),
                 _Stat(
-                  label: 'Budget',
-                  value: budgets.budget?.amount,
+                  label: budgets.usesDefault ? 'Budget (default)' : 'Budget',
+                  value: budgets.budget,
                   onTap: () => unawaited(_editBudget()),
                 ),
               ],

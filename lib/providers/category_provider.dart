@@ -38,4 +38,12 @@ class CategoryProvider extends ChangeNotifier {
     _loaded = true;
     notifyListeners();
   }
+
+  /// Saves new voice keywords for [category] (Settings → Keywords).
+  /// The parser picks them up straight away because it reads
+  /// [categories] every time it runs.
+  Future<void> updateKeywords(Category category, List<String> keywords) async {
+    await _repository.update(category.copyWith(keywords: keywords));
+    await load();
+  }
 }

@@ -166,23 +166,27 @@ class FakeExpenseRepository implements ExpenseRepository {
   Future<Money> totalSpent({
     required DateTime from,
     required DateTime to,
+    String? currency,
   }) async {
+    final String c = currency ?? Money.defaultCurrency;
     final List<Expense> inRange = await list(ExpenseQuery(from: from, to: to));
-    return inRange.fold<Money>(
-      const Money.zero(),
-      (Money sum, Expense e) => sum + e.amount,
-    );
+    return inRange
+        .where((Expense e) => e.amount.currency == c)
+        .fold<Money>(Money.zero(currency: c), (Money s, Expense e) => s + e.amount);
   }
 
   @override
   Future<Map<int, Money>> totalsByCategory({
     required DateTime from,
     required DateTime to,
+    String? currency,
   }) async {
+    final String c = currency ?? Money.defaultCurrency;
     final Map<int, Money> totals = <int, Money>{};
     for (final Expense e in await list(ExpenseQuery(from: from, to: to))) {
+      if (e.amount.currency != c) continue;
       totals[e.categoryId] =
-          (totals[e.categoryId] ?? const Money.zero()) + e.amount;
+          (totals[e.categoryId] ?? Money.zero(currency: c)) + e.amount;
     }
     return totals;
   }

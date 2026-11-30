@@ -174,23 +174,27 @@ class SqliteExpenseRepository implements ExpenseRepository {
   Future<Money> totalSpent({
     required DateTime from,
     required DateTime to,
+    String? currency,
   }) async {
+    final String c = currency ?? this.currency;
     final int minor = await ExpenseDao(
       await _helper.database,
-    ).sumMinor(from: from, to: to);
-    return Money(minor, currency: currency);
+    ).sumMinor(from: from, to: to, currency: c);
+    return Money(minor, currency: c);
   }
 
   @override
   Future<Map<int, Money>> totalsByCategory({
     required DateTime from,
     required DateTime to,
+    String? currency,
   }) async {
+    final String c = currency ?? this.currency;
     final Map<int, int> totals = await ExpenseDao(
       await _helper.database,
-    ).totalsByCategory(from: from, to: to);
+    ).totalsByCategory(from: from, to: to, currency: c);
     return totals.map(
-      (int id, int minor) => MapEntry(id, Money(minor, currency: currency)),
+      (int id, int minor) => MapEntry(id, Money(minor, currency: c)),
     );
   }
 
