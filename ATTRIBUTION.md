@@ -13,6 +13,7 @@ explain every part; the recorded video walks through the code in my own words.
 | Poppins font (`assets/fonts/`) | Google Fonts – https://github.com/google/fonts/tree/main/ofl/poppins | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`) |
 | Logo and empty-state images (`assets/images/`) | Drawn for this project by `tool/generate_images.ps1` | Own work |
 | Material Icons | Bundled with Flutter | Apache 2.0 |
+| Notification icon path (`android/app/src/main/res/drawable/ic_stat_mic.xml`) | Material Icons "mic" – https://fonts.google.com/icons | Apache 2.0 |
 
 ## Documentation and references
 
@@ -24,3 +25,11 @@ Code that follows an example from documentation cites the URL in a comment next 
 | Material 3 window size classes (breakpoints) | https://m3.material.io/foundations/layout/applying-layout/window-size-classes |
 | Effective Dart style guide | https://dart.dev/effective-dart |
 | Android Gradle config for Flutter | https://flutter.dev/to/review-gradle-config |
+| Platform channels (MethodChannel / EventChannel) | https://docs.flutter.dev/platform-integration/platform-channels |
+| Android share intent | https://developer.android.com/training/sharing/send |
+| Android SpeechRecognizer | https://developer.android.com/reference/android/speech/SpeechRecognizer |
+| Runtime permissions | https://developer.android.com/training/permissions/requesting |
+| Motion sensors (accelerometer) | https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion |
+| LocationManager | https://developer.android.com/reference/android/location/LocationManager |
+| Scheduling alarms | https://developer.android.com/develop/background-work/services/alarms/schedule |
+| Building notifications | https://developer.android.com/develop/ui/views/notifications/build-notification |
