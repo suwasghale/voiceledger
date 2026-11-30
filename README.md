@@ -1,0 +1,124 @@
+# VoiceLedger
+
+**A zero-friction spoken expense and bill-split tracker for Android (phone + tablet).**
+
+> Assessment project for SQA unit **J6TK 04 – Mobile Application Development**
+> (SCQF level 7, LCCI GQ Diploma in Computing and IT). Built with Flutter & Dart.
+
+🚧 *Work in progress – built phase by phase. See [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).*
+
+## The problem
+
+Most people stop using expense apps within a few weeks because logging one
+expense takes 6–10 taps. VoiceLedger logs an expense with **one tap (or one
+shake) and two seconds of speech**:
+
+> "Paid 850 for lunch and coffee, split with Aarav"
+> "Spent 1200 on groceries and 300 on taxi"
+
+It understands the amount, category, description and the people you split
+with, saves it, and updates a live **"Safe to spend today"** number.
+Default currency: Nepalese rupee (Rs), configurable.
+
+## What is new compared to Splitwise / normal expense apps
+
+| | Typical apps | VoiceLedger |
+|---|---|---|
+| Logging an expense | form with 6–10 taps | one tap or a shake + a sentence |
+| Several expenses at once | one at a time | "1200 on groceries and 300 on taxi" → 2 entries |
+| Splitting a bill | separate app (Splitwise) | same sentence: "split with Aarav" |
+| Daily guidance | monthly totals | "Safe to spend **today**" = budget left ÷ days left |
+| Offline | often needs internet | 100 % offline-first, syncs later |
+| Home screen | open the app | widget with today's number and a mic button |
+
+## Features
+
+Status: ✅ done · 🔜 planned
+
+| Feature | Phase | Status |
+|---|---|---|
+| Responsive shell: bottom bar (phone) / side rail (tablet & landscape), light + dark theme, custom font | 1 | ✅ |
+| Local relational database (sqflite) with migrations | 2 | 🔜 |
+| Natural-language expense parser (pure Dart, 30+ tests) | 3 | 🔜 |
+| Dashboard with animated "Safe to spend" ring (CustomPainter) | 4 | 🔜 |
+| Manual add/edit form, settings (SharedPreferences) | 5 | 🔜 |
+| History, search, categories grid, tablet two-pane layout | 6 | 🔜 |
+| People & bill splits, settle up via share sheet | 7 | 🔜 |
+| Voice capture with Android's native speech recogniser (Kotlin platform channel) | 8 | 🔜 |
+| Shake to log, GPS location, daily reminder | 9 | 🔜 |
+| Receipt photo (camera), spending map | 10 | 🔜 |
+| Sync & sharing with our own Django REST API | 11 | 🔜 |
+| Android home-screen widget | 12 | 🔜 |
+| App icon, splash screen, release build | 14 | 🔜 |
+
+## Screenshots
+
+| Phone (portrait) | Tablet (landscape) |
+|---|---|
+| <img src="docs/screenshots/phase1-phone-portrait.png" width="220"> | <img src="docs/screenshots/phase1-tablet-landscape.png" width="420"> |
+
+*(Phase 1 shell – screenshots are updated as features are added.)*
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[Screens & widgets] --> P[Providers<br/>ChangeNotifier]
+  P --> PA[Parser + calculators<br/>pure Dart]
+  P --> R[Repositories<br/>interfaces] --> D[DAOs] --> DB[(sqflite)]
+  P --> SP[(SharedPreferences)]
+  P --> SY[SyncService] --> API[ApiClient http] --> BE[(Django REST API)]
+  P --> N[Native services] --> K[Kotlin platform channels]
+```
+
+Folder overview: `lib/models`, `lib/data`, `lib/parser`, `lib/services`,
+`lib/providers`, `lib/screens`, `lib/widgets`, `lib/utils`, `lib/theme`;
+native Android code in `android/app/src/main/kotlin`; API in `backend/`.
+Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
+
+## Where each syllabus unit and rubric criterion is covered
+
+*(Filled in as each phase is completed.)*
+
+| Syllabus unit | Where in the code |
+|---|---|
+| 1. Flutter & Dart: project structure, `main.dart`, widget tree, hot reload | `lib/main.dart`, `lib/app.dart`, [docs/SETUP.md](docs/SETUP.md) |
+| 2. UI widgets: Stateless/Stateful, Text, Container, Image, Row, Column, Stack, Scaffold, AppBar, assets, padding | `lib/screens/home/home_screen.dart` (`SafeToSpendBanner`), `lib/screens/shell/home_shell.dart`, `lib/widgets/empty_state.dart`, `pubspec.yaml` |
+| 3. Navigation & input | `lib/routes.dart` (named routes, unknown route) – forms in Phase 5 |
+| 4. State & lists | `HomeShell` uses `setState` – Provider & lists from Phase 4 |
+| 5. APIs & JSON | Phase 11 |
+| 6. Local storage & deployment | Phases 2, 5, 14 |
+
+| Rubric criterion | Evidence |
+|---|---|
+| Version control & testing | feature branches merged into `main`; `test/` (widget tests for phone, landscape, tablet, dark mode, 200 % font size) |
+| Layout & design | responsive `NavigationBar` ↔ `NavigationRail`, Material 3 theme, light/dark, custom font |
+| Data persistence | Phases 2 & 11 |
+| Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented |
+| Hardware & sensors | Phases 8–10 |
+
+## Packages
+
+| Package | Why |
+|---|---|
+| `material_ui` | Official Material Design widgets. Since Flutter 3.47 they moved out of the SDK; `package:flutter/material.dart` (used in many tutorials) is deprecated but has the **same API**. |
+| `cupertino_icons` | iOS-style icons for the Material vs Cupertino demo screen. |
+| `flutter_lints` (dev) | Effective Dart lint rules. |
+| `flutter_test` (dev, SDK) | Unit and widget tests. |
+
+More packages are added (and justified here) only when a phase needs them.
+
+## Getting started
+
+Full environment setup (Flutter, Android SDK, emulators, phone): [docs/SETUP.md](docs/SETUP.md).
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter run            # on a connected phone or a running emulator
+```
+
+## Licence & credits
+
+See [ATTRIBUTION.md](ATTRIBUTION.md).
