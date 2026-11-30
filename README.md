@@ -38,7 +38,7 @@ Status: ✅ done · 🔜 planned
 | Feature | Phase | Status |
 |---|---|---|
 | Responsive shell: bottom bar (phone) / side rail (tablet & landscape), light + dark theme, custom font | 1 | ✅ |
-| Local relational database (sqflite) with migrations | 2 | 🔜 |
+| Local relational database (sqflite): 6 tables, foreign keys, migrations, transactions, offline sync queue | 2 | ✅ |
 | Natural-language expense parser (pure Dart, 30+ tests) | 3 | 🔜 |
 | Dashboard with animated "Safe to spend" ring (CustomPainter) | 4 | 🔜 |
 | Manual add/edit form, settings (SharedPreferences) | 5 | 🔜 |
@@ -87,14 +87,15 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 | 3. Navigation & input | `lib/routes.dart` (named routes, unknown route) – forms in Phase 5 |
 | 4. State & lists | `HomeShell` uses `setState` – Provider & lists from Phase 4 |
 | 5. APIs & JSON | Phase 11 |
-| 6. Local storage & deployment | Phases 2, 5, 14 |
+| 6. Local storage & deployment | sqflite CRUD: `lib/data/` (DAOs, repositories, `migrations.dart`); SharedPreferences in Phase 5; release in Phase 14 |
+| Dart classes, operators, enums | `lib/models/money.dart` (operator overloading, value equality), `lib/models/payment_method.dart` (enhanced enum), `lib/data/data_exceptions.dart` (sealed class) |
 
 | Rubric criterion | Evidence |
 |---|---|
-| Version control & testing | feature branches merged into `main`; `test/` (widget tests for phone, landscape, tablet, dark mode, 200 % font size) |
+| Version control & testing | feature branches merged into `main`; 79 unit/widget tests (93 % line coverage) incl. a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
 | Layout & design | responsive `NavigationBar` ↔ `NavigationRail`, Material 3 theme, light/dark, custom font |
-| Data persistence | Phases 2 & 11 |
-| Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented |
+| Data persistence | relational SQLite schema (`lib/data/migrations.dart`): many-to-many `expense_split`, FK `RESTRICT`/`CASCADE`/`SET NULL`, CHECK constraints, indices, versioned migrations, transactions, sync queue. Sharing via API in Phase 11 |
+| Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented; repository pattern behind abstract interfaces, dependency injection (`Clock`, `DatabaseFactory`), integer `Money` value type, hand-written UUID v4 |
 | Hardware & sensors | Phases 8–10 |
 
 ## Packages
@@ -103,8 +104,13 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 |---|---|
 | `material_ui` | Official Material Design widgets. Since Flutter 3.47 they moved out of the SDK; `package:flutter/material.dart` (used in many tutorials) is deprecated but has the **same API**. |
 | `cupertino_icons` | iOS-style icons for the Material vs Cupertino demo screen. |
+| `sqflite` | Local SQLite database for all relational data (syllabus unit 6). |
+| `path` | Builds the database file path safely on any platform. |
+| `meta` | `@immutable` annotation for model classes. |
 | `flutter_lints` (dev) | Effective Dart lint rules. |
 | `flutter_test` (dev, SDK) | Unit and widget tests. |
+| `integration_test` (dev, SDK) | Tests that run on a real phone/emulator. |
+| `sqflite_common_ffi` (dev) | Runs real SQLite on the laptop so database tests run with `flutter test` (test-only; approved). |
 
 More packages are added (and justified here) only when a phase needs them.
 
