@@ -30,6 +30,8 @@ class SettingsProvider extends ChangeNotifier {
     _reminderMinutes = _store.getInt(_kReminderAt) ?? 20 * 60; // 8:00 PM
     _uiStyle = UiStyle.values.asNameMap()[_store.getString(_kStyle)] ??
         UiStyle.material;
+    final String? locale = _store.getString(_kSpeech);
+    _speechLocale = speechLocales.containsKey(locale) ? locale! : 'en-IN';
   }
 
   // Keys (the names under which values are saved).
@@ -40,11 +42,20 @@ class SettingsProvider extends ChangeNotifier {
   static const String _kReminderOn = 'reminder_enabled';
   static const String _kReminderAt = 'reminder_minutes';
   static const String _kStyle = 'ui_style';
+  static const String _kSpeech = 'speech_locale';
 
   /// Every key this provider uses (SharedPreferencesWithCache needs the list).
   static const Set<String> keys = <String>{
     _kTheme, _kCurrency, _kBudget, _kShake, _kReminderOn, _kReminderAt,
-    _kStyle,
+    _kStyle, _kSpeech,
+  };
+
+  /// Languages for speech recognition: BCP-47 tag → label. English only,
+  /// because the parser understands English words ("paid", "split with").
+  static const Map<String, String> speechLocales = <String, String>{
+    'en-IN': 'English (India / Nepal accent)',
+    'en-US': 'English (US)',
+    'en-GB': 'English (UK)',
   };
 
   /// Currencies the user can pick.
@@ -61,6 +72,20 @@ class SettingsProvider extends ChangeNotifier {
   late bool _reminderEnabled;
   late int _reminderMinutes;
   late UiStyle _uiStyle;
+  late String _speechLocale;
+
+  /// Speech recognition language tag, e.g. `en-IN`.
+  String get speechLocale => _speechLocale;
+
+  /// Changes the speech language.
+  Future<void> setSpeechLocale(String tag) async {
+    if (!speechLocales.containsKey(tag)) {
+      throw ArgumentError.value(tag, 'tag', 'not supported');
+    }
+    _speechLocale = tag;
+    notifyListeners();
+    await _store.setString(_kSpeech, tag);
+  }
 
   /// Light, dark or follow the phone.
   ThemeMode get themeMode => _themeMode;

@@ -273,6 +273,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                   const SizedBox(height: 8),
                   DropdownButtonFormField<int>(
                     initialValue: _categoryId,
+                    isExpanded: true, // long names shrink instead of overflowing
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: <DropdownMenuItem<int>>[
                       for (final Category c in categories)
@@ -285,7 +286,12 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                                 color: CategoryStyle.color(c),
                               ),
                               const SizedBox(width: 12),
-                              Text(c.name),
+                              Expanded(
+                                child: Text(
+                                  c.name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                         ),

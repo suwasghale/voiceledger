@@ -47,6 +47,25 @@ class SettingsScreen extends StatelessWidget {
     if (chosen != null) await settings.setCurrency(chosen);
   }
 
+  Future<void> _pickSpeechLanguage(BuildContext context) async {
+    final SettingsProvider settings = context.read<SettingsProvider>();
+    final String? tag = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => SimpleDialog(
+        title: const Text('Speech language'),
+        children: <Widget>[
+          for (final MapEntry<String, String> e
+              in SettingsProvider.speechLocales.entries)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, e.key),
+              child: Text(e.value),
+            ),
+        ],
+      ),
+    );
+    if (tag != null) await settings.setSpeechLocale(tag);
+  }
+
   Future<void> _pickReminderTime(BuildContext context) async {
     final SettingsProvider settings = context.read<SettingsProvider>();
     final TimeOfDay? time = await showTimePicker(
@@ -90,6 +109,12 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => unawaited(_pickCurrency(context)),
               ),
               const _Section('Voice and input'),
+              ListTile(
+                leading: const Icon(Icons.record_voice_over_outlined),
+                title: const Text('Speech language'),
+                subtitle: Text(SettingsProvider.speechLocales[s.speechLocale]!),
+                onTap: () => unawaited(_pickSpeechLanguage(context)),
+              ),
               ListTile(
                 leading: const Icon(Icons.label_outline),
                 title: const Text('Category keywords'),

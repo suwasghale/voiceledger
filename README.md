@@ -45,12 +45,42 @@ Status: ✅ done · 🔜 planned
 | History grouped by day with search + category filter, long-press menu (edit / share / delete), expense detail with Hero, Categories GridView with monthly totals, tablet master–detail | 6 | ✅ |
 | Share through Android's share sheet via our own Kotlin platform channel (`ShareChannel.kt`) | 6 | ✅ |
 | People with net balances ("Aarav owes you Rs 425"), person page with shared expenses, Settle up message via the share sheet, mark as settled (all or per expense) with Undo, add/edit/delete people, tablet master–detail | 7 | ✅ |
-| Voice capture with Android's native speech recogniser (Kotlin platform channel) | 8 | 🔜 |
+| Voice capture: Android `SpeechRecognizer` in Kotlin behind a MethodChannel + **EventChannel** (live partial text, loudness), runtime mic permission, pulsing mic (CustomPainter ripples), live parsing while you speak, editable confirmation cards, haptics, Undo, speech language setting | 8 | ✅ |
 | Shake to log, GPS location, daily reminder | 9 | 🔜 |
 | Receipt photo (camera), spending map | 10 | 🔜 |
 | Sync & sharing with our own Django REST API | 11 | 🔜 |
 | Android home-screen widget | 12 | 🔜 |
 | App icon, splash screen, release build | 14 | 🔜 |
+
+## How voice capture works (platform channels)
+
+```mermaid
+sequenceDiagram
+  participant UI as CaptureSheet (Dart)
+  participant VC as VoiceController
+  participant SS as PlatformSpeechService
+  participant K as SpeechChannel.kt
+  participant A as Android SpeechRecognizer
+  UI->>VC: start()
+  VC->>SS: isAvailable / ensurePermission (MethodChannel)
+  SS->>K: requestPermission
+  K-->>SS: true (after the system dialog)
+  VC->>SS: events.listen (EventChannel onListen)
+  VC->>SS: start(locale: en-IN)
+  SS->>K: start
+  K->>A: startListening(intent, partial results on)
+  A-->>K: onReadyForSpeech / onRmsChanged / onPartialResults
+  K-->>SS: {type: ready|level|partial, ...} (EventChannel)
+  SS-->>VC: SpeechReady / SpeechLevel / SpeechPartial (sealed class)
+  VC-->>UI: notifyListeners → live text + cards
+  A-->>K: onResults
+  K-->>SS: {type: final, text}
+  SS-->>VC: SpeechFinal → phase done → parse → confirm → save
+```
+
+Files: `android/app/src/main/kotlin/com/suwasghale/voiceledger/channels/SpeechChannel.kt`,
+`PermissionHelper.kt`, `MainActivity.kt`; `lib/services/speech_service.dart`, `lib/providers/voice_controller.dart`,
+`lib/widgets/capture_sheet.dart`, `lib/widgets/mic_button.dart`.
 
 ## How the voice parser works
 
@@ -88,6 +118,10 @@ safe today = allowance − spent today.
 | People | Person page | Settle up (share sheet) |
 |---|---|---|
 | <img src="docs/screenshots/phase7-people.png" width="200"> | <img src="docs/screenshots/phase7-person.png" width="200"> | <img src="docs/screenshots/phase7-settle-up.png" width="200"> |
+
+| Runtime mic permission | Listening (ripples, live) | Error path |
+|---|---|---|
+| <img src="docs/screenshots/phase8-mic-permission.png" width="200"> | <img src="docs/screenshots/phase8-listening.png" width="200"> | <img src="docs/screenshots/phase8-no-speech.png" width="200"> |
 
 Tablet master–detail History:
 
@@ -130,12 +164,12 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 
 | Rubric criterion | Evidence |
 |---|---|
-| Version control & testing | feature branches merged into `main`; 234 unit/widget tests (94 % line coverage) incl. balance, settle-up message and people-screen tests, incl. platform-channel tests with a mocked native side, master–detail and Hero tests, incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
+| Version control & testing | feature branches merged into `main`; 256 unit/widget tests (94 % line coverage) incl. EventChannel/MethodChannel tests with mocked native side, voice state-machine and capture-sheet tests with a fake recogniser, incl. balance, settle-up message and people-screen tests, incl. platform-channel tests with a mocked native side, master–detail and Hero tests, incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
 | Layout & design | tablet **master–detail** History (`history_screen.dart`), `Hero` transition list → detail, grid that adds columns on wide screens, `TweenAnimationBuilder` category bars; responsive `NavigationBar` ↔ `NavigationRail`, dashboard switches to two columns on tablets/landscape; `CustomPainter` ring (`lib/widgets/safe_to_spend_ring.dart`) with an explicit `AnimationController` + implicit `AnimatedSwitcher`; Material 3 theme, light/dark, custom font, semantics labels |
 | Data persistence (Phase 7) | many-to-many `expense_split` drives People balances: `lib/providers/people_provider.dart` joins person → splits → expenses; settle flags written per split |
 | Data persistence | relational SQLite schema (`lib/data/migrations.dart`): many-to-many `expense_split`, FK `RESTRICT`/`CASCADE`/`SET NULL`, CHECK constraints, indices, versioned migrations, transactions, sync queue. Sharing via API in Phase 11 |
 | Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented; repository pattern behind abstract interfaces, dependency injection (`Clock`, `DatabaseFactory`), integer `Money` value type with operator overloading, hand-written UUID v4; rule-based NLP parser with regular expressions incl. look-ahead/look-behind (`lib/parser/`); Dart 3 records and destructuring (`lib/utils/split_calculator.dart`); **Kotlin platform channel** `MethodChannel` ↔ `android/app/src/main/kotlin/.../channels/ShareChannel.kt` (`lib/services/share_service.dart`); switch expressions with type patterns for route arguments (`lib/routes.dart`) |
-| Hardware & sensors | Phases 8–10 |
+| Hardware & sensors | **Microphone** (native speech recognition, loudness animation, runtime permission) – Phase 8; **vibration** (haptic feedback); accelerometer, GPS, camera in Phases 9–10 |
 
 ## Packages
 
