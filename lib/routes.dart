@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/category.dart';
 import 'models/expense.dart';
+import 'screens/expense_detail/expense_detail_screen.dart';
 import 'screens/expense_form/expense_form_screen.dart';
+import 'screens/history/history_screen.dart';
 import 'screens/not_found_screen.dart';
 import 'screens/settings/keywords_screen.dart';
 import 'screens/settings/settings_screen.dart';
@@ -28,6 +31,12 @@ abstract final class Routes {
   /// Edit an expense. **Argument:** the [Expense]. **Returns:** the saved
   /// expense (or the deleted one, marked `deleted`).
   static const String editExpense = '/expense/edit';
+
+  /// Details of one expense. **Argument:** [ExpenseDetailArgs].
+  static const String expenseDetail = '/expense/detail';
+
+  /// History filtered to one category. **Argument:** the [Category].
+  static const String history = '/history';
 }
 
 /// Turns a route name (plus optional arguments) into a page.
@@ -48,6 +57,17 @@ abstract final class AppRouter {
       Routes.editExpense => switch (settings.arguments) {
         final Expense e => _page<Expense>(ExpenseFormScreen(initial: e), settings),
         _ => _page<Expense>(NotFoundScreen(routeName: settings.name), settings),
+      },
+      Routes.expenseDetail => switch (settings.arguments) {
+        final ExpenseDetailArgs a => _page<void>(
+          ExpenseDetailScreen(args: a),
+          settings,
+        ),
+        _ => _notFound(settings),
+      },
+      Routes.history => switch (settings.arguments) {
+        final Category c => _page<void>(HistoryScreen(category: c), settings),
+        _ => _notFound(settings),
       },
       _ => _notFound(settings),
     };

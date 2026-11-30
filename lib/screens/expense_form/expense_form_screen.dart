@@ -13,6 +13,7 @@ import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/category_style.dart';
 import '../../utils/money_format.dart';
+import '../expense_detail/expense_actions.dart';
 
 /// The manual add / edit form – the fallback when voice is not handy.
 ///
@@ -167,28 +168,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
 
   Future<void> _delete() async {
     final Expense expense = widget.initial!;
-    final bool? sure = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        icon: const Icon(Icons.delete_outline),
-        title: const Text('Delete this expense?'),
-        content: Text(
-          '${MoneyFormat.format(expense.amount)} will be removed. '
-          'You can undo this straight afterwards.',
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !mounted) return;
+    final bool sure = await ExpenseActions.confirmDelete(context, expense);
+    if (!sure || !mounted) return;
     final NavigatorState navigator = Navigator.of(context);
     await context.read<ExpenseProvider>().delete(expense);
     _dirty = false;
