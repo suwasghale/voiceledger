@@ -25,20 +25,28 @@ class PermissionHelper(private val activity: Activity) {
         activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     /** Shows the system dialog (if needed) and calls [onResult] with the answer. */
-    fun request(permission: String, onResult: (Boolean) -> Unit) {
-        if (isGranted(permission)) {
+    fun request(permission: String, onResult: (Boolean) -> Unit) =
+        requestAny(arrayOf(permission), onResult)
+
+    /**
+     * Asks for several related permissions in ONE dialog and answers true if
+     * at least one was granted. Used for location: Android 12+ lets the user
+     * choose "precise" (FINE) or "approximate" (COARSE); either is fine for us.
+     */
+    fun requestAny(permissions: Array<String>, onResult: (Boolean) -> Unit) {
+        if (permissions.any { isGranted(it) }) {
             onResult(true)
             return
         }
         val code = nextRequestCode++
         waiting[code] = onResult
-        activity.requestPermissions(arrayOf(permission), code)
+        activity.requestPermissions(permissions, code)
     }
 
     /** Called from MainActivity; returns true if the result was ours. */
     fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray): Boolean {
         val callback = waiting.remove(requestCode) ?: return false
-        callback(grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)
+        callback(grantResults.any { it == PackageManager.PERMISSION_GRANTED })
         return true
     }
 }

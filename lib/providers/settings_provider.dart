@@ -30,6 +30,7 @@ class SettingsProvider extends ChangeNotifier {
     _reminderMinutes = _store.getInt(_kReminderAt) ?? 20 * 60; // 8:00 PM
     _uiStyle = UiStyle.values.asNameMap()[_store.getString(_kStyle)] ??
         UiStyle.material;
+    _saveLocation = _store.getBool(_kLocation) ?? false;
     final String? locale = _store.getString(_kSpeech);
     _speechLocale = speechLocales.containsKey(locale) ? locale! : 'en-IN';
   }
@@ -43,11 +44,12 @@ class SettingsProvider extends ChangeNotifier {
   static const String _kReminderAt = 'reminder_minutes';
   static const String _kStyle = 'ui_style';
   static const String _kSpeech = 'speech_locale';
+  static const String _kLocation = 'save_location';
 
   /// Every key this provider uses (SharedPreferencesWithCache needs the list).
   static const Set<String> keys = <String>{
     _kTheme, _kCurrency, _kBudget, _kShake, _kReminderOn, _kReminderAt,
-    _kStyle, _kSpeech,
+    _kStyle, _kSpeech, _kLocation,
   };
 
   /// Languages for speech recognition: BCP-47 tag → label. English only,
@@ -73,6 +75,18 @@ class SettingsProvider extends ChangeNotifier {
   late int _reminderMinutes;
   late UiStyle _uiStyle;
   late String _speechLocale;
+  late bool _saveLocation;
+
+  /// Save where each new expense was made (off until the user turns it on,
+  /// which also asks for location permission).
+  bool get saveLocation => _saveLocation;
+
+  /// Turns location saving on or off.
+  Future<void> setSaveLocation(bool value) async {
+    _saveLocation = value;
+    notifyListeners();
+    await _store.setBool(_kLocation, value);
+  }
 
   /// Speech recognition language tag, e.g. `en-IN`.
   String get speechLocale => _speechLocale;

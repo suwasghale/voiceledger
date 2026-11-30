@@ -9,6 +9,11 @@ import 'providers/expense_provider.dart';
 import 'providers/people_provider.dart';
 import 'providers/settings_provider.dart';
 import 'routes.dart';
+import 'services/accelerometer_service.dart';
+import 'services/app_services.dart';
+import 'services/launch_actions.dart';
+import 'services/location_service.dart';
+import 'services/reminder_service.dart';
 import 'services/share_service.dart';
 import 'services/speech_service.dart';
 import 'theme/app_theme.dart';
@@ -24,26 +29,22 @@ import 'utils/clock.dart';
 /// `SettingsProvider → ExpenseProvider → BudgetProvider`
 /// `SettingsProvider ──────────────────→ BudgetProvider`
 class VoiceLedgerApp extends StatelessWidget {
-  /// Creates the root widget with the [repositories] to use (SQLite in
-  /// the real app, fakes in widget tests), the saved [settings] and a
-  /// [clock].
+  /// Creates the root widget with the [repositories] (SQLite in the real
+  /// app, fakes in widget tests), the native [services], the saved
+  /// [settings] and a [clock].
   const VoiceLedgerApp({
     required this.repositories,
+    required this.services,
     required this.settings,
     this.clock = systemClock,
-    this.share = const PlatformShareService(),
-    this.speech,
     super.key,
   });
-
-  /// Speech-to-text (a fake in tests; the Kotlin channel when null).
-  final SpeechService? speech;
 
   /// Where data is stored.
   final AppRepositories repositories;
 
-  /// Opens Android's share sheet (a fake in tests).
-  final ShareService share;
+  /// Everything that talks to Android (fakes in tests).
+  final AppServices services;
 
   /// Saved settings (created in main() because reading them is async).
   final SettingsProvider settings;
@@ -58,10 +59,12 @@ class VoiceLedgerApp extends StatelessWidget {
         // Plain (non-notifying) providers for objects that never change:
         // screens that need a repository or the share service read them.
         Provider<AppRepositories>.value(value: repositories),
-        Provider<ShareService>.value(value: share),
-        Provider<SpeechService>(
-          create: (_) => speech ?? PlatformSpeechService(),
-        ),
+        Provider<ShareService>.value(value: services.share),
+        Provider<SpeechService>.value(value: services.speech),
+        Provider<AccelerometerService>.value(value: services.accelerometer),
+        Provider<LocationService>.value(value: services.location),
+        Provider<ReminderService>.value(value: services.reminders),
+        Provider<LaunchActions>.value(value: services.launch),
         // `.value` because the object was already created in main().
         ChangeNotifierProvider<SettingsProvider>.value(value: settings),
         // `..load()` is the cascade operator: create the object, call

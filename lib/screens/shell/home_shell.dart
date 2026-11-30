@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../routes.dart';
 import '../../utils/breakpoints.dart';
+import '../../widgets/app_triggers.dart';
 import '../../widgets/capture_sheet.dart';
 import '../categories/categories_screen.dart';
 import '../expense_form/open_expense_form.dart';
@@ -107,9 +108,11 @@ class _HomeShellState extends State<HomeShell> {
       children: <Widget>[for (final ShellDestination tab in tabs) tab.page],
     );
 
+    // AppTriggers: shake-to-log, notification taps, reminder sync.
     // LayoutBuilder tells us how much space we have, so we can choose a
     // phone or tablet layout.
-    return LayoutBuilder(
+    return AppTriggers(
+      child: LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final ScreenSize size = Breakpoints.fromWidth(constraints.maxWidth);
         final bool useRail = size != ScreenSize.compact;
@@ -175,6 +178,7 @@ class _HomeShellState extends State<HomeShell> {
                 ),
         );
       },
+      ),
     );
   }
 }

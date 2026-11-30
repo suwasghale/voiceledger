@@ -46,7 +46,7 @@ Status: ✅ done · 🔜 planned
 | Share through Android's share sheet via our own Kotlin platform channel (`ShareChannel.kt`) | 6 | ✅ |
 | People with net balances ("Aarav owes you Rs 425"), person page with shared expenses, Settle up message via the share sheet, mark as settled (all or per expense) with Undo, add/edit/delete people, tablet master–detail | 7 | ✅ |
 | Voice capture: Android `SpeechRecognizer` in Kotlin behind a MethodChannel + **EventChannel** (live partial text, loudness), runtime mic permission, pulsing mic (CustomPainter ripples), live parsing while you speak, editable confirmation cards, haptics, Undo, speech language setting | 8 | ✅ |
-| Shake to log, GPS location, daily reminder | 9 | 🔜 |
+| **Shake to log** (accelerometer EventChannel + tested `ShakeDetector`: threshold, two jolts, cooldown; sensor off in background), **GPS/network location** saved with expenses (`LocationManager`, permission on demand), **daily reminder** (AlarmManager + notification + boot receiver; tapping it opens voice capture via a Kotlin → Dart call) | 9 | ✅ |
 | Receipt photo (camera), spending map | 10 | 🔜 |
 | Sync & sharing with our own Django REST API | 11 | 🔜 |
 | Android home-screen widget | 12 | 🔜 |
@@ -123,6 +123,10 @@ safe today = allowance − spent today.
 |---|---|---|
 | <img src="docs/screenshots/phase8-mic-permission.png" width="200"> | <img src="docs/screenshots/phase8-listening.png" width="200"> | <img src="docs/screenshots/phase8-no-speech.png" width="200"> |
 
+| Shake → voice capture | Location saved | Reminder notification | Notification permission |
+|---|---|---|---|
+| <img src="docs/screenshots/phase9-shake-opened-voice.png" width="180"> | <img src="docs/screenshots/phase9-location-saved.png" width="180"> | <img src="docs/screenshots/phase9-reminder-notification.png" width="180"> | <img src="docs/screenshots/phase9-notification-permission.png" width="180"> |
+
 Tablet master–detail History:
 
 <img src="docs/screenshots/phase6-tablet-two-pane.png" width="600">
@@ -164,12 +168,12 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 
 | Rubric criterion | Evidence |
 |---|---|
-| Version control & testing | feature branches merged into `main`; 256 unit/widget tests (94 % line coverage) incl. EventChannel/MethodChannel tests with mocked native side, voice state-machine and capture-sheet tests with a fake recogniser, incl. balance, settle-up message and people-screen tests, incl. platform-channel tests with a mocked native side, master–detail and Hero tests, incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
+| Version control & testing | feature branches merged into `main`; 285 unit/widget tests (95 % line coverage) incl. shake-detection rules, sensor/location/reminder channel tests, lifecycle (sensor off in background) and Kotlin → Dart launch-action tests, incl. EventChannel/MethodChannel tests with mocked native side, voice state-machine and capture-sheet tests with a fake recogniser, incl. balance, settle-up message and people-screen tests, incl. platform-channel tests with a mocked native side, master–detail and Hero tests, incl. form, settings and navigation-result tests, incl. 57 table-driven parser tests, dashboard widget tests (swipe-delete + Undo, budget dialog validation, quick add), provider tests with fakes, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
 | Layout & design | tablet **master–detail** History (`history_screen.dart`), `Hero` transition list → detail, grid that adds columns on wide screens, `TweenAnimationBuilder` category bars; responsive `NavigationBar` ↔ `NavigationRail`, dashboard switches to two columns on tablets/landscape; `CustomPainter` ring (`lib/widgets/safe_to_spend_ring.dart`) with an explicit `AnimationController` + implicit `AnimatedSwitcher`; Material 3 theme, light/dark, custom font, semantics labels |
 | Data persistence (Phase 7) | many-to-many `expense_split` drives People balances: `lib/providers/people_provider.dart` joins person → splits → expenses; settle flags written per split |
 | Data persistence | relational SQLite schema (`lib/data/migrations.dart`): many-to-many `expense_split`, FK `RESTRICT`/`CASCADE`/`SET NULL`, CHECK constraints, indices, versioned migrations, transactions, sync queue. Sharing via API in Phase 11 |
 | Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented; repository pattern behind abstract interfaces, dependency injection (`Clock`, `DatabaseFactory`), integer `Money` value type with operator overloading, hand-written UUID v4; rule-based NLP parser with regular expressions incl. look-ahead/look-behind (`lib/parser/`); Dart 3 records and destructuring (`lib/utils/split_calculator.dart`); **Kotlin platform channel** `MethodChannel` ↔ `android/app/src/main/kotlin/.../channels/ShareChannel.kt` (`lib/services/share_service.dart`); switch expressions with type patterns for route arguments (`lib/routes.dart`) |
-| Hardware & sensors | **Microphone** (native speech recognition, loudness animation, runtime permission) – Phase 8; **vibration** (haptic feedback); accelerometer, GPS, camera in Phases 9–10 |
+| Hardware & sensors | **Microphone** (native speech recognition, loudness animation, runtime permission) – Phase 8; **vibration** (haptic feedback); **accelerometer** shake-to-log (`AccelerometerChannel.kt`, `lib/utils/shake_detector.dart`, `lib/widgets/app_triggers.dart`); **GPS / network location** (`LocationChannel.kt`, `lib/utils/location_capture.dart`); **alarms + notifications** (`reminder/Reminders.kt`) – Phase 9; camera in Phase 10. All sensors behind runtime permissions requested only when the user turns the feature on |
 
 ## Packages
 
