@@ -38,6 +38,13 @@ dependencies:
   intl: ^0.20.3
   # Small settings saved on the phone: theme, currency, budget… (unit 6).
   shared_preferences: ^2.5.6
+  # Take a receipt photo with the camera (or pick one) (flutter.dev).
+  image_picker: ^1.2.4
+  # The app's private documents folder, where receipt photos are kept.
+  path_provider: ^2.1.6
+  # Google Maps for the spending map (needs a Maps API key in
+  # android/local.properties; without one the app shows its own map).
+  google_maps_flutter: ^2.19.0
 
 dev_dependencies:
   flutter_test:

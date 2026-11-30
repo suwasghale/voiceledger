@@ -36,6 +36,11 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Google Maps key, filled in from android/local.properties at build
+             time (see build.gradle.kts). Never written into Git. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}"/>
         <!-- Daily reminder: the alarm wakes this receiver (only our app may
              send to it), and this one re-sets the alarm after a restart. -->
         <receiver

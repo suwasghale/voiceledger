@@ -1,7 +1,25 @@
+// Imported by name: inside a Gradle script the word `java` can mean
+// Gradle's own "java" extension instead of the Java packages.
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Secrets stay out of Git: android/local.properties is git-ignored.
+// Add a line  MAPS_API_KEY=your-key  there to switch on Google Maps.
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    val stream = FileInputStream(localPropertiesFile)
+    try {
+        localProperties.load(stream)
+    } finally {
+        stream.close()
+    }
 }
 
 android {
@@ -29,6 +47,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Fills ${MAPS_API_KEY} in AndroidManifest.xml (empty = no Google map).
+        manifestPlaceholders["MAPS_API_KEY"] = localProperties.getProperty("MAPS_API_KEY", "")
     }
 
     buildTypes {

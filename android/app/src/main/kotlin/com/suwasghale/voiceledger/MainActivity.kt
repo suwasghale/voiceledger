@@ -22,7 +22,7 @@ class MainActivity : FlutterActivity() {
     private lateinit var permissions: PermissionHelper
     private var speech: SpeechChannel? = null
     private var accelerometer: AccelerometerChannel? = null
-    private val app = AppChannel()
+    private val app = AppChannel(this)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
