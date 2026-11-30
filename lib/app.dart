@@ -13,6 +13,8 @@ import 'services/accelerometer_service.dart';
 import 'services/app_services.dart';
 import 'services/launch_actions.dart';
 import 'services/location_service.dart';
+import 'services/map_service.dart';
+import 'services/photo_service.dart';
 import 'services/reminder_service.dart';
 import 'services/share_service.dart';
 import 'services/speech_service.dart';
@@ -65,6 +67,8 @@ class VoiceLedgerApp extends StatelessWidget {
         Provider<LocationService>.value(value: services.location),
         Provider<ReminderService>.value(value: services.reminders),
         Provider<LaunchActions>.value(value: services.launch),
+        Provider<PhotoService>.value(value: services.photos),
+        Provider<MapService>.value(value: services.maps),
         // `.value` because the object was already created in main().
         ChangeNotifierProvider<SettingsProvider>.value(value: settings),
         // `..load()` is the cascade operator: create the object, call

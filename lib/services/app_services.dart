@@ -1,6 +1,8 @@
 import 'accelerometer_service.dart';
 import 'launch_actions.dart';
 import 'location_service.dart';
+import 'map_service.dart';
+import 'photo_service.dart';
 import 'reminder_service.dart';
 import 'share_service.dart';
 import 'speech_service.dart';
@@ -18,6 +20,8 @@ class AppServices {
     required this.location,
     required this.reminders,
     required this.launch,
+    required this.photos,
+    required this.maps,
   });
 
   /// The real services, backed by Kotlin platform channels.
@@ -28,6 +32,8 @@ class AppServices {
     location: const PlatformLocationService(),
     reminders: const PlatformReminderService(),
     launch: PlatformLaunchActions(),
+    photos: PlatformPhotoService(),
+    maps: const PlatformMapService(),
   );
 
   /// Android share sheet.
@@ -47,4 +53,10 @@ class AppServices {
 
   /// "Open voice capture" requests from notifications / widgets.
   final LaunchActions launch;
+
+  /// Receipt photos (camera + private storage).
+  final PhotoService photos;
+
+  /// Google Maps key check and "open in maps app".
+  final MapService maps;
 }

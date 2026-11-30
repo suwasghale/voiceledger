@@ -4,6 +4,8 @@ import 'package:voiceledger/services/accelerometer_service.dart';
 import 'package:voiceledger/services/app_services.dart';
 import 'package:voiceledger/services/launch_actions.dart';
 import 'package:voiceledger/services/location_service.dart';
+import 'package:voiceledger/services/map_service.dart';
+import 'package:voiceledger/services/photo_service.dart';
 import 'package:voiceledger/services/reminder_service.dart';
 
 import 'fake_share_service.dart';
@@ -102,6 +104,53 @@ class FakeLaunchActions implements LaunchActions {
   Stream<String> get actions => _c.stream;
 }
 
+/// Pretends to take photos: returns [nextPath] (null = user cancelled).
+class FakePhotoService implements PhotoService {
+  /// Creates the fake.
+  FakePhotoService({this.nextPath = '/fake/receipt.jpg'});
+
+  /// What the next [takeReceipt] returns.
+  String? nextPath;
+
+  /// Sources asked for, in order.
+  final List<PhotoSource> taken = <PhotoSource>[];
+
+  /// Paths deleted, in order.
+  final List<String> deleted = <String>[];
+
+  @override
+  Future<String?> takeReceipt(PhotoSource source) async {
+    taken.add(source);
+    return nextPath;
+  }
+
+  @override
+  Future<void> delete(String path) async => deleted.add(path);
+}
+
+/// Map service with a switchable key; records "open in maps" calls.
+class FakeMapService implements MapService {
+  /// Creates the fake.
+  FakeMapService({this.hasKey = false});
+
+  /// What [hasGoogleMapsKey] answers.
+  bool hasKey;
+
+  /// Labels opened in the maps app.
+  final List<({double lat, double lng, String label})> opened =
+      <({double lat, double lng, String label})>[];
+
+  @override
+  Future<bool> hasGoogleMapsKey() async => hasKey;
+
+  @override
+  Future<void> openInMapsApp({
+    required double lat,
+    required double lng,
+    required String label,
+  }) async => opened.add((lat: lat, lng: lng, label: label));
+}
+
 /// All fakes together, so a test can inspect any of them.
 class FakeServices {
   /// Creates fresh fakes (any can be replaced).
@@ -112,12 +161,16 @@ class FakeServices {
     FakeLocationService? location,
     FakeReminderService? reminders,
     FakeLaunchActions? launch,
+    FakePhotoService? photos,
+    FakeMapService? maps,
   }) : share = share ?? FakeShareService(),
        speech = speech ?? FakeSpeechService(),
        accelerometer = accelerometer ?? FakeAccelerometer(),
        location = location ?? FakeLocationService(),
        reminders = reminders ?? FakeReminderService(),
-       launch = launch ?? FakeLaunchActions();
+       launch = launch ?? FakeLaunchActions(),
+       photos = photos ?? FakePhotoService(),
+       maps = maps ?? FakeMapService();
 
   /// Share fake.
   final FakeShareService share;
@@ -137,6 +190,12 @@ class FakeServices {
   /// Launch-actions fake.
   final FakeLaunchActions launch;
 
+  /// Photo fake.
+  final FakePhotoService photos;
+
+  /// Map fake.
+  final FakeMapService maps;
+
   /// The bundle the app expects.
   AppServices get app => AppServices(
     share: share,
@@ -145,5 +204,7 @@ class FakeServices {
     location: location,
     reminders: reminders,
     launch: launch,
+    photos: photos,
+    maps: maps,
   );
 }
