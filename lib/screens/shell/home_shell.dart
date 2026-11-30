@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../routes.dart';
 import '../../utils/breakpoints.dart';
-import '../../widgets/quick_add_sheet.dart';
+import '../../widgets/capture_sheet.dart';
 import '../categories/categories_screen.dart';
 import '../expense_form/open_expense_form.dart';
 import '../history/history_screen.dart';
@@ -153,10 +153,10 @@ class _HomeShellState extends State<HomeShell> {
           // The add button only makes sense on the Home tab.
           floatingActionButton: _selectedIndex == 0
               ? FloatingActionButton.extended(
-                  onPressed: () => unawaited(showQuickAddSheet(context)),
-                  tooltip: 'Add expenses by typing a sentence',
-                  icon: const Icon(Icons.edit_note),
-                  label: const Text('Quick add'),
+                  onPressed: () => unawaited(showCaptureSheet(context)),
+                  tooltip: 'Log an expense by voice',
+                  icon: const Icon(Icons.mic),
+                  label: const Text('Speak'),
                 )
               : null,
           bottomNavigationBar: useRail

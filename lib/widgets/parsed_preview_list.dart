@@ -18,6 +18,7 @@ class ParsedPreviewList extends StatelessWidget {
   const ParsedPreviewList({
     required this.items,
     required this.onRemove,
+    this.onEdit,
     super.key,
   });
 
@@ -27,22 +28,30 @@ class ParsedPreviewList extends StatelessWidget {
   /// Called with the index of the item the user removed.
   final ValueChanged<int> onRemove;
 
+  /// Called with the index of the item the user tapped to edit.
+  final ValueChanged<int>? onEdit;
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
         for (int i = 0; i < items.length; i++)
-          _ParsedCard(item: items[i], onRemove: () => onRemove(i)),
+          _ParsedCard(
+            item: items[i],
+            onRemove: () => onRemove(i),
+            onTap: onEdit == null ? null : () => onEdit!(i),
+          ),
       ],
     );
   }
 }
 
 class _ParsedCard extends StatelessWidget {
-  const _ParsedCard({required this.item, required this.onRemove});
+  const _ParsedCard({required this.item, required this.onRemove, this.onTap});
 
   final ParsedExpense item;
   final VoidCallback onRemove;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +72,7 @@ class _ParsedCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
+        onTap: onTap,
         leading: CircleAvatar(
           backgroundColor: color.withValues(alpha: 0.15),
           child: Icon(CategoryStyle.icon(item.category), color: color),

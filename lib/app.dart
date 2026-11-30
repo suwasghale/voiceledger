@@ -10,6 +10,7 @@ import 'providers/people_provider.dart';
 import 'providers/settings_provider.dart';
 import 'routes.dart';
 import 'services/share_service.dart';
+import 'services/speech_service.dart';
 import 'theme/app_theme.dart';
 import 'utils/clock.dart';
 
@@ -31,8 +32,12 @@ class VoiceLedgerApp extends StatelessWidget {
     required this.settings,
     this.clock = systemClock,
     this.share = const PlatformShareService(),
+    this.speech,
     super.key,
   });
+
+  /// Speech-to-text (a fake in tests; the Kotlin channel when null).
+  final SpeechService? speech;
 
   /// Where data is stored.
   final AppRepositories repositories;
@@ -54,6 +59,9 @@ class VoiceLedgerApp extends StatelessWidget {
         // screens that need a repository or the share service read them.
         Provider<AppRepositories>.value(value: repositories),
         Provider<ShareService>.value(value: share),
+        Provider<SpeechService>(
+          create: (_) => speech ?? PlatformSpeechService(),
+        ),
         // `.value` because the object was already created in main().
         ChangeNotifierProvider<SettingsProvider>.value(value: settings),
         // `..load()` is the cascade operator: create the object, call

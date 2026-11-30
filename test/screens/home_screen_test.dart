@@ -113,13 +113,15 @@ void main() {
     expect(find.text('Rs 700'), findsOneWidget);
   });
 
-  testWidgets('quick add: type a sentence, preview, remove one, save', (
+  testWidgets('typed capture: a sentence, preview, remove one, save', (
     WidgetTester tester,
   ) async {
     useScreen(tester, const Size(390, 844));
     await pumpApp(tester, repositories: await seeded(), now: now);
 
-    await tester.tap(find.text('Quick add'));
+    await tester.tap(find.text('Speak'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Type instead'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField),
@@ -140,13 +142,15 @@ void main() {
     expect(find.text('Saved Rs 1,200'), findsOneWidget);
   });
 
-  testWidgets('quick add says so when no amount was heard', (
+  testWidgets('typed capture says so when no amount was found', (
     WidgetTester tester,
   ) async {
     useScreen(tester, const Size(390, 844));
     await pumpApp(tester, repositories: await seeded(), now: now);
 
-    await tester.tap(find.text('Quick add'));
+    await tester.tap(find.text('Speak'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Type instead'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'lunch with friends');
     await tester.pump();

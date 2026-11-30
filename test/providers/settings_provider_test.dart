@@ -44,6 +44,23 @@ void main() {
     expect(store.values['reminder_minutes'], 21 * 60 + 30);
   });
 
+  test('speech language: default en-IN, saved, unknown tags refused',
+      () async {
+    final MemorySettingsStore store = MemorySettingsStore();
+    final SettingsProvider s = SettingsProvider(store);
+    expect(s.speechLocale, 'en-IN');
+    await s.setSpeechLocale('en-GB');
+    expect(SettingsProvider(store).speechLocale, 'en-GB');
+    expect(() => s.setSpeechLocale('xx-XX'), throwsArgumentError);
+    // A bad saved value falls back to the default.
+    expect(
+      SettingsProvider(
+        MemorySettingsStore(<String, Object>{'speech_locale': 'zz'}),
+      ).speechLocale,
+      'en-IN',
+    );
+  });
+
   test('clearing the default budget removes the saved value', () async {
     final MemorySettingsStore store = MemorySettingsStore(<String, Object>{
       'default_budget_minor': 100,
