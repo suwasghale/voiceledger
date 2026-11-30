@@ -45,6 +45,10 @@ void main() {
       expect(const Money(500), const Money(500));
       expect(const Money(500) == const Money(500, currency: 'USD'), isFalse);
       expect(const Money(100).compareTo(const Money(200)), lessThan(0));
+      expect(const Money(200) > const Money(100), isTrue);
+      expect(const Money(100) < const Money(200), isTrue);
+      expect(const Money(100) >= const Money(100), isTrue);
+      expect(const Money(100) <= const Money(99), isFalse);
       expect(const Money(85050).toString(), 'NPR 850.50');
       expect(const Money(-5).toString(), 'NPR -0.05');
     });
