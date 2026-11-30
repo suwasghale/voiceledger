@@ -13,9 +13,11 @@ import '../../models/money.dart';
 import '../../models/person.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/expense_provider.dart';
+import '../../routes.dart';
 import '../../utils/money_format.dart';
 import '../../widgets/expense_tile.dart';
 import '../expense_form/open_expense_form.dart';
+import '../people/person_detail_screen.dart';
 import 'expense_actions.dart';
 
 /// Arguments of the `/expense/detail` route.
@@ -245,6 +247,14 @@ class _DetailContent extends StatelessWidget {
           Text('Split', style: text.titleMedium),
           for (final ({ExpenseSplit split, Person? person}) s in data.splits)
             ListTile(
+              // Tap a name to open that person's page.
+              onTap: () => unawaited(
+                Navigator.pushNamed(
+                  context,
+                  Routes.personDetail,
+                  arguments: PersonDetailArgs(personId: s.split.personId),
+                ),
+              ),
               leading: Icon(
                 s.split.settled ? Icons.check_circle : Icons.schedule,
                 color: s.split.settled ? Colors.green : colors.outline,

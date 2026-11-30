@@ -194,6 +194,13 @@ class FakeExpenseRepository implements ExpenseRepository {
   @override
   Future<int> pendingSyncCount() async => _pending;
 
+  /// True when any split (of any expense, even deleted) names [personId] –
+  /// the same rule as SQLite's ON DELETE RESTRICT.
+  bool personHasSplits(int personId) => _splits.values.any(
+    (List<ExpenseSplit> list) =>
+        list.any((ExpenseSplit s) => s.personId == personId),
+  );
+
   void _validate(Money amount, Map<int, int> shares) {
     if (amount.minor <= 0) {
       throw const InvalidDataException('Amount must be more than zero');
