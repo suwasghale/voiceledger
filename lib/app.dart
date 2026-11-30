@@ -8,6 +8,7 @@ import 'providers/category_provider.dart';
 import 'providers/expense_provider.dart';
 import 'providers/settings_provider.dart';
 import 'routes.dart';
+import 'services/share_service.dart';
 import 'theme/app_theme.dart';
 import 'utils/clock.dart';
 
@@ -28,11 +29,15 @@ class VoiceLedgerApp extends StatelessWidget {
     required this.repositories,
     required this.settings,
     this.clock = systemClock,
+    this.share = const PlatformShareService(),
     super.key,
   });
 
   /// Where data is stored.
   final AppRepositories repositories;
+
+  /// Opens Android's share sheet (a fake in tests).
+  final ShareService share;
 
   /// Saved settings (created in main() because reading them is async).
   final SettingsProvider settings;
@@ -44,6 +49,10 @@ class VoiceLedgerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: <SingleChildWidget>[
+        // Plain (non-notifying) providers for objects that never change:
+        // screens that need a repository or the share service read them.
+        Provider<AppRepositories>.value(value: repositories),
+        Provider<ShareService>.value(value: share),
         // `.value` because the object was already created in main().
         ChangeNotifierProvider<SettingsProvider>.value(value: settings),
         // `..load()` is the cascade operator: create the object, call

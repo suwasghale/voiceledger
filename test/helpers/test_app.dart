@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:voiceledger/app.dart';
 import 'package:voiceledger/data/app_repositories.dart';
 import 'package:voiceledger/providers/settings_provider.dart';
+import 'package:voiceledger/services/share_service.dart';
 
 import '../fakes/fake_repositories.dart';
+import '../fakes/fake_share_service.dart';
 import '../fakes/memory_settings_store.dart';
 import 'test_database.dart';
 
@@ -22,6 +24,7 @@ Future<AppRepositories> pumpApp(
   WidgetTester tester, {
   AppRepositories? repositories,
   SettingsProvider? settings,
+  ShareService? share,
   DateTime? now,
 }) async {
   final DateTime fixedNow = now ?? testNow;
@@ -31,6 +34,7 @@ Future<AppRepositories> pumpApp(
     VoiceLedgerApp(
       repositories: repos,
       settings: settings ?? SettingsProvider(MemorySettingsStore()),
+      share: share ?? FakeShareService(),
       clock: () => fixedNow,
     ),
   );
