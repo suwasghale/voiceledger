@@ -65,7 +65,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('About VoiceLedger'), findsOneWidget);
+    expect(find.text('Default monthly budget'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import '../../routes.dart';
 import '../../utils/breakpoints.dart';
 import '../../widgets/quick_add_sheet.dart';
 import '../categories/categories_screen.dart';
+import '../expense_form/open_expense_form.dart';
 import '../history/history_screen.dart';
 import '../home/home_screen.dart';
 import '../map/map_screen.dart';
@@ -117,6 +118,12 @@ class _HomeShellState extends State<HomeShell> {
           appBar: AppBar(
             title: Text(tabs[_selectedIndex].label),
             actions: <Widget>[
+              if (_selectedIndex == 0)
+                IconButton(
+                  tooltip: 'Add expense with the form',
+                  icon: const Icon(Icons.add_circle_outline),
+                  onPressed: () => unawaited(openAddExpense(context)),
+                ),
               IconButton(
                 tooltip: 'Settings',
                 icon: const Icon(Icons.settings_outlined),

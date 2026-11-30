@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/expense.dart';
+import 'screens/expense_form/expense_form_screen.dart';
 import 'screens/not_found_screen.dart';
+import 'screens/settings/keywords_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'screens/shell/home_shell.dart';
+import 'screens/style_demo/style_demo_screen.dart';
 
 /// All named routes of the app, in one place.
 ///
@@ -14,26 +18,47 @@ abstract final class Routes {
 
   /// App settings.
   static const String settings = '/settings';
+
+  /// Edit the voice keywords of each category.
+  static const String keywords = '/settings/keywords';
+
+  /// Material vs Cupertino demo.
+  static const String styleDemo = '/style-demo';
+
+  /// Edit an expense. **Argument:** the [Expense]. **Returns:** the saved
+  /// expense (or the deleted one, marked `deleted`).
+  static const String editExpense = '/expense/edit';
 }
 
 /// Turns a route name (plus optional arguments) into a page.
 ///
 /// [MaterialApp.onGenerateRoute] calls this every time the app navigates
-/// with `Navigator.pushNamed(context, Routes.something)`.
+/// with `Navigator.pushNamed(context, Routes.something, arguments: …)`.
 abstract final class AppRouter {
-  /// Builds the [Route] for [settings.name]; unknown names show a
-  /// [NotFoundScreen] instead of crashing.
-  static Route<void> onGenerateRoute(RouteSettings settings) {
-    // A Dart *switch expression*: picks the screen widget for the name.
-    final Widget page = switch (settings.name) {
-      Routes.home => const HomeShell(),
-      Routes.settings => const SettingsScreen(),
-      _ => NotFoundScreen(routeName: settings.name),
+  /// Builds the [Route] for [settings.name]; unknown names (or wrong
+  /// arguments) show a [NotFoundScreen] instead of crashing.
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    // A Dart *switch expression* with *patterns*: `final Expense e` both
+    // checks that the argument is an Expense and gives it a name.
+    return switch (settings.name) {
+      Routes.home => _page<void>(const HomeShell(), settings),
+      Routes.settings => _page<void>(const SettingsScreen(), settings),
+      Routes.keywords => _page<void>(const KeywordsScreen(), settings),
+      Routes.styleDemo => _page<void>(const StyleDemoScreen(), settings),
+      Routes.editExpense => switch (settings.arguments) {
+        final Expense e => _page<Expense>(ExpenseFormScreen(initial: e), settings),
+        _ => _page<Expense>(NotFoundScreen(routeName: settings.name), settings),
+      },
+      _ => _notFound(settings),
     };
-    return MaterialPageRoute<void>(
-      builder: (BuildContext context) => page,
-      // Passing settings keeps the name/arguments available to the page.
-      settings: settings,
-    );
   }
+
+  /// The route's type parameter is the type of its *result*. It must
+  /// match the `pushNamed<T>` call, e.g. `pushNamed<Expense>` needs a
+  /// `MaterialPageRoute<Expense>`.
+  static MaterialPageRoute<T> _page<T>(Widget page, RouteSettings settings) =>
+      MaterialPageRoute<T>(builder: (_) => page, settings: settings);
+
+  static Route<dynamic> _notFound(RouteSettings settings) =>
+      _page<void>(NotFoundScreen(routeName: settings.name), settings);
 }

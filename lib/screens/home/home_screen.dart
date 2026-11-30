@@ -10,6 +10,7 @@ import '../../utils/breakpoints.dart';
 import '../../utils/money_format.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/expense_tile.dart';
+import '../expense_form/open_expense_form.dart';
 import 'dashboard_header.dart';
 
 /// Home dashboard tab: the "Safe to spend" ring and today's expenses.
@@ -100,6 +101,7 @@ class TodayExpenseList extends StatelessWidget {
           child: ExpenseTile(
             expense: expense,
             category: categories.byId(expense.categoryId),
+            onTap: () => unawaited(openEditExpense(context, expense)),
           ),
         );
       },
