@@ -1,6 +1,8 @@
 package com.suwasghale.voiceledger
 
+import com.suwasghale.voiceledger.channels.PermissionHelper
 import com.suwasghale.voiceledger.channels.ShareChannel
+import com.suwasghale.voiceledger.channels.SpeechChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -9,12 +11,33 @@ import io.flutter.embedding.engine.FlutterEngine
  *
  * configureFlutterEngine() runs once when the Flutter engine starts; this
  * is where we connect our own Kotlin code (platform channels) so Dart can
- * call it. More channels are added in later phases (speech, sensors…).
+ * call it.
  */
 class MainActivity : FlutterActivity() {
+    private lateinit var permissions: PermissionHelper
+    private var speech: SpeechChannel? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        permissions = PermissionHelper(this)
         ShareChannel(this).register(messenger)
+        speech = SpeechChannel(this, permissions).also { it.register(messenger) }
+    }
+
+    /** Android delivers the answer of a permission dialog here. */
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        this.permissions.onRequestPermissionsResult(requestCode, grantResults)
+    }
+
+    /** Release the microphone when the app is closed. */
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        speech?.destroy()
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 }

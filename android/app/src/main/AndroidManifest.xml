@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Microphone, for voice capture. A "dangerous" permission: the user
+         must also allow it at runtime (see PermissionHelper.kt). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+
     <application
         android:label="VoiceLedger"
         android:name="${applicationName}"
@@ -40,6 +44,12 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Since Android 11 an app must declare which other apps it needs
+             to see. Without this, SpeechRecognizer.isRecognitionAvailable()
+             returns false because the speech service is invisible to us. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>
