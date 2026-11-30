@@ -39,7 +39,7 @@ Status: ✅ done · 🔜 planned
 |---|---|---|
 | Responsive shell: bottom bar (phone) / side rail (tablet & landscape), light + dark theme, custom font | 1 | ✅ |
 | Local relational database (sqflite): 6 tables, foreign keys, migrations, transactions, offline sync queue | 2 | ✅ |
-| Natural-language expense parser (pure Dart, 30+ tests) | 3 | 🔜 |
+| Natural-language expense parser (pure Dart, offline, 57 tests) + safe-to-spend and bill-split calculators | 3 | ✅ |
 | Dashboard with animated "Safe to spend" ring (CustomPainter) | 4 | 🔜 |
 | Manual add/edit form, settings (SharedPreferences) | 5 | 🔜 |
 | History, search, categories grid, tablet two-pane layout | 6 | 🔜 |
@@ -50,6 +50,25 @@ Status: ✅ done · 🔜 planned
 | Sync & sharing with our own Django REST API | 11 | 🔜 |
 | Android home-screen widget | 12 | 🔜 |
 | App icon, splash screen, release build | 14 | 🔜 |
+
+## How the voice parser works
+
+`lib/parser/expense_parser.dart` – rule-based, offline, pure Dart:
+
+1. **Normalise** (`text_normalizer.dart`): lower-case; `Rs. 1,200` / `rs1200` / `NPR 1200` → `rs 1200`;
+   `1,00,000` → `100000`; `1.5k` → `1500`; `two hundred and fifty` → `250`.
+2. **Sentence-wide parts**: "split with A and B", "paid by X" / "X paid…" (`people_extractor.dart`),
+   "every month" / "monthly", "yesterday".
+3. **Cut into items** at "and", ",", ";", "plus" – pieces without a number are glued to a neighbour,
+   so "lunch and coffee" stays one item.
+4. **Per item**: the amount (`amount_extractor.dart`: a number with a currency word wins, otherwise the
+   largest), the description (action words like "paid … for" removed) and the category
+   (`category_matcher.dart`: whole-word keyword match, longest keyword first, plurals accepted).
+
+Bill splits (`lib/utils/split_calculator.dart`): everyone pays an equal share; leftover paisa are paid
+by me, never by friends. Safe to spend (`lib/utils/budget_calculator.dart`):
+daily allowance = (budget − spent before today) ÷ days left including today, rounded down;
+safe today = allowance − spent today.
 
 ## Screenshots
 
@@ -92,10 +111,10 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 
 | Rubric criterion | Evidence |
 |---|---|
-| Version control & testing | feature branches merged into `main`; 79 unit/widget tests (93 % line coverage) incl. a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
+| Version control & testing | feature branches merged into `main`; 153 unit/widget tests (94 % line coverage) incl. 57 table-driven parser tests, calendar-edge tests (leap years, month ends, over budget) and a *contract test suite* run against both the SQLite repository and an in-memory fake; on-device `integration_test/database_test.dart` |
 | Layout & design | responsive `NavigationBar` ↔ `NavigationRail`, Material 3 theme, light/dark, custom font |
 | Data persistence | relational SQLite schema (`lib/data/migrations.dart`): many-to-many `expense_split`, FK `RESTRICT`/`CASCADE`/`SET NULL`, CHECK constraints, indices, versioned migrations, transactions, sync queue. Sharing via API in Phase 11 |
-| Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented; repository pattern behind abstract interfaces, dependency injection (`Clock`, `DatabaseFactory`), integer `Money` value type, hand-written UUID v4 |
+| Programming | Effective Dart lints (`analysis_options.yaml`), every public member documented; repository pattern behind abstract interfaces, dependency injection (`Clock`, `DatabaseFactory`), integer `Money` value type with operator overloading, hand-written UUID v4; rule-based NLP parser with regular expressions incl. look-ahead/look-behind (`lib/parser/`); Dart 3 records and destructuring (`lib/utils/split_calculator.dart`) |
 | Hardware & sensors | Phases 8–10 |
 
 ## Packages
