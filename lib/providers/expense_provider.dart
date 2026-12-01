@@ -115,6 +115,13 @@ class ExpenseProvider extends ChangeNotifier {
     );
   }
 
+  /// Reloads after the sync service changed the database behind our back
+  /// (new revision → History, People and details reload too).
+  Future<void> reloadAfterSync() async {
+    _revision++;
+    await load();
+  }
+
   /// Saves one expense from the manual form.
   Future<Expense> addDraft(ExpenseDraft draft) async {
     final Expense saved = await _expenses.add(draft);

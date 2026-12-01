@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
 import 'package:voiceledger/services/accelerometer_service.dart';
 import 'package:voiceledger/services/app_services.dart';
 import 'package:voiceledger/services/launch_actions.dart';
@@ -163,7 +166,9 @@ class FakeServices {
     FakeLaunchActions? launch,
     FakePhotoService? photos,
     FakeMapService? maps,
-  }) : share = share ?? FakeShareService(),
+    MockClientHandler? server,
+  }) : server = server ?? offlineServer,
+       share = share ?? FakeShareService(),
        speech = speech ?? FakeSpeechService(),
        accelerometer = accelerometer ?? FakeAccelerometer(),
        location = location ?? FakeLocationService(),
@@ -190,6 +195,22 @@ class FakeServices {
   /// Launch-actions fake.
   final FakeLaunchActions launch;
 
+  /// Answers HTTP requests like the API would (default: offline).
+  /// Tests may replace it at any time.
+  MockClientHandler server;
+
+  /// Every request the app sent, in order.
+  final List<http.Request> requests = <http.Request>[];
+
+  /// A "server" that cannot be reached.
+  static Future<http.Response> offlineServer(http.Request request) =>
+      throw http.ClientException('offline', request.url);
+
+  late final http.Client _http = MockClient((http.Request request) {
+    requests.add(request);
+    return server(request);
+  });
+
   /// Photo fake.
   final FakePhotoService photos;
 
@@ -206,5 +227,6 @@ class FakeServices {
     launch: launch,
     photos: photos,
     maps: maps,
+    httpClient: _http,
   );
 }

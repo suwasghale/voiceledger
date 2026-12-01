@@ -13,6 +13,7 @@ import 'data/database_helper.dart';
 import 'data/settings_store.dart';
 import 'providers/settings_provider.dart';
 import 'services/app_services.dart';
+import 'services/sync_session.dart';
 
 Future<void> main() async {
   // Needed before using plugins (sqflite, shared_preferences) before runApp.
@@ -20,9 +21,10 @@ Future<void> main() async {
 
   // Settings are read *before* the first frame, so the app opens directly
   // in the saved theme instead of flashing light → dark.
-  final SettingsStore store = await SharedPreferencesStore.create(
-    SettingsProvider.keys,
-  );
+  final SettingsStore store = await SharedPreferencesStore.create(<String>{
+    ...SettingsProvider.keys,
+    ...SyncSession.keys, // server address, login token, last sync
+  });
 
   // One database for the whole app. It is opened on first use.
   final DatabaseHelper database = DatabaseHelper();

@@ -1,3 +1,5 @@
+import 'package:http/http.dart' as http;
+
 import 'accelerometer_service.dart';
 import 'launch_actions.dart';
 import 'location_service.dart';
@@ -7,7 +9,8 @@ import 'reminder_service.dart';
 import 'share_service.dart';
 import 'speech_service.dart';
 
-/// Every service that talks to Android, grouped like `AppRepositories`.
+/// Every service that talks to Android or the network, grouped like
+/// `AppRepositories`.
 ///
 /// `main()` passes [AppServices.platform] (our Kotlin channels); widget
 /// tests pass fakes. The rest of the app only sees the interfaces.
@@ -22,6 +25,7 @@ class AppServices {
     required this.launch,
     required this.photos,
     required this.maps,
+    required this.httpClient,
   });
 
   /// The real services, backed by Kotlin platform channels.
@@ -34,6 +38,7 @@ class AppServices {
     launch: PlatformLaunchActions(),
     photos: PlatformPhotoService(),
     maps: const PlatformMapService(),
+    httpClient: http.Client(),
   );
 
   /// Android share sheet.
@@ -59,4 +64,7 @@ class AppServices {
 
   /// Google Maps key check and "open in maps app".
   final MapService maps;
+
+  /// HTTP connection to our API (tests pass a `MockClient`).
+  final http.Client httpClient;
 }

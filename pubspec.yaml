@@ -45,6 +45,8 @@ dependencies:
   # Google Maps for the spending map (needs a Maps API key in
   # android/local.properties; without one the app shows its own map).
   google_maps_flutter: ^2.19.0
+  # HTTP GET/POST/PATCH to our Django REST API for sync (syllabus unit 5).
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

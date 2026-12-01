@@ -67,6 +67,9 @@ class SettingsProvider extends ChangeNotifier {
 
   final SettingsStore _store;
 
+  /// The underlying store (the sync session saves its values there too).
+  SettingsStore get store => _store;
+
   late ThemeMode _themeMode;
   late String _currency;
   int? _defaultBudgetMinor;
