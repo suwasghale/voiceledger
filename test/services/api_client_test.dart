@@ -216,4 +216,86 @@ void main() {
       );
     });
   });
+
+  test('register POSTs the new account; withToken adds the header', () async {
+    final List<http.Request> sent = <http.Request>[];
+    final ApiClient api = clientFor((http.Request r) async {
+      sent.add(r);
+      return json(201, <String, Object?>{
+        'token': 'new',
+        'username': 'suwas',
+        'email': 'suwas@example.com',
+      });
+    });
+    final AuthResult result = await api.register(
+      username: 'suwas',
+      email: 'suwas@example.com',
+      password: 'pw',
+      phone: '98',
+    );
+    expect(sent.single.url.path, '/api/register');
+    expect(jsonDecode(sent.single.body)['phone'], '98');
+    expect(result.token, 'new');
+
+    await api.withToken(result.token).setSplitSettled(7, settled: true);
+    expect(sent.last.method, 'PATCH');
+    expect(sent.last.url.path, '/api/splits/7');
+    expect(sent.last.headers['Authorization'], 'Token new');
+  });
+
+  test('fetchPeople returns every contact', () async {
+    final ApiClient api = clientFor(
+      (http.Request r) async => json(200, <String, Object?>{
+        'count': 1,
+        'next': null,
+        'server_time': '2026-12-01T00:00:00Z',
+        'results': <Object?>[
+          <String, Object?>{'id': 1, 'name': 'Aarav'},
+        ],
+      }),
+      token: 't',
+    );
+    expect((await api.fetchPeople()).items.single['name'], 'Aarav');
+  });
+
+  group('more error shapes', () {
+    test('404 → ServerException', () async {
+      await expectLater(
+        clientFor((_) async => json(404, <String, Object?>{'detail': 'x'}))
+            .pushPerson(<String, Object?>{}),
+        throwsA(
+          isA<ServerException>().having(
+            (ServerException e) => e.statusCode,
+            'code',
+            404,
+          ),
+        ),
+      );
+    });
+
+    test('400 with a plain message or a list body is still readable', () async {
+      await expectLater(
+        clientFor((_) async => json(400, <String, Object?>{'detail': 'Nope.'}))
+            .pushPerson(<String, Object?>{}),
+        throwsA(
+          isA<ValidationException>().having(
+            (ValidationException e) => e.message,
+            'message',
+            'Nope.',
+          ),
+        ),
+      );
+      await expectLater(
+        clientFor((_) async => json(400, <Object?>['odd']))
+            .pushPerson(<String, Object?>{}),
+        throwsA(
+          isA<ValidationException>().having(
+            (ValidationException e) => e.message,
+            'message',
+            'The server refused the request.',
+          ),
+        ),
+      );
+    });
+  });
 }
