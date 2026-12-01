@@ -1,0 +1,3 @@
+# VoiceLedger API – Python packages (install with: pip install -r requirements.txt)
+Django>=5.2,<5.3              # web framework (5.2 = long-term support release)
+djangorestframework>=3.16,<3.17  # REST API toolkit: serializers, token auth, pagination
