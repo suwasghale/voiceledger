@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive app icon (Android 8+, i.e. every device this app supports):
+  a background and a foreground layer, plus a monochrome layer for
+  Android 13+ themed icons.
+  https://developer.android.com/develop/ui/views/launch/icon_design_adaptive
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>

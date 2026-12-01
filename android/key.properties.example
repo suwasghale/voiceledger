@@ -1,0 +1,6 @@
+# Copy to android/key.properties (git-ignored) after creating your upload
+# keystore – see docs/RELEASE.md. Never commit the real file or the .jks.
+storePassword=<the keystore password you chose>
+keyPassword=<the key password you chose>
+keyAlias=upload
+storeFile=C:/Users/<you>/keys/voiceledger-upload.jks

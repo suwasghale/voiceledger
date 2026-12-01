@@ -22,6 +22,20 @@ if (localPropertiesFile.exists()) {
     }
 }
 
+// Release signing key (docs/RELEASE.md). android/key.properties and the
+// .jks keystore are git-ignored: the key and its passwords never reach Git.
+val keyProperties = Properties()
+val keyPropertiesFile = rootProject.file("key.properties")
+val hasReleaseKey = keyPropertiesFile.exists()
+if (hasReleaseKey) {
+    val stream = FileInputStream(keyPropertiesFile)
+    try {
+        keyProperties.load(stream)
+    } finally {
+        stream.close()
+    }
+}
+
 android {
     namespace = "com.suwasghale.voiceledger"
     compileSdk = flutter.compileSdkVersion
@@ -51,11 +65,29 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = localProperties.getProperty("MAPS_API_KEY", "")
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // With android/key.properties: signed with the real upload key
+            // (needed for Google Play). Without it (CI, another laptop):
+            // the debug key, so `flutter build apk --release` still works –
+            // but such an APK must not be published.
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn("android/key.properties not found: release build signed with the DEBUG key")
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
