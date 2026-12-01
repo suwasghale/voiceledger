@@ -4,7 +4,11 @@
 # https://docs.flutter.dev/ui/assets/assets-and-images#resolution-aware).
 #
 # Run from the project root:  powershell -File tool\generate_images.ps1
+# With -Icons it instead makes the PNG app icons (Android mipmaps for old
+# tools, and the 512 x 512 Google Play icon in docs/store/):
+#                              powershell -File tool\generate_images.ps1 -Icons
 # Uses only .NET System.Drawing, which ships with Windows.
+param([switch]$Icons)
 
 Add-Type -AssemblyName System.Drawing
 
@@ -91,6 +95,35 @@ function New-EmptyState([int]$scale) {
     Add-Mic $g (143 * $u) (111 * $u) (26 * $u) ([System.Drawing.Color]::White)
     $bmp.Save((Get-OutPath 'empty_receipt.png' $scale), [System.Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $bmp.Dispose()
+}
+
+# The app icon as a PNG of $size x $size pixels. Google Play wants a full
+# square (it rounds the corners itself); launcher PNGs get rounded corners.
+function New-IconPng([int]$size, [string]$path, [bool]$rounded) {
+    $bmp = New-Object System.Drawing.Bitmap $size, $size
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $rect = New-Object System.Drawing.RectangleF 0, 0, $size, $size
+    $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 20, 150, 122)), ([System.Drawing.Color]::FromArgb(255, 14, 90, 110)), 45
+    if ($rounded) { $g.FillPath($grad, (New-RoundedPath 0 0 $size $size ($size * 0.22))) }
+    else { $g.FillRectangle($grad, $rect) }
+    Add-Mic $g ($size / 2) ($size / 2) ($size * 0.46) ([System.Drawing.Color]::White)
+    $coin = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 255, 193, 7))
+    $g.FillEllipse($coin, $size * 0.60, $size * 0.20, $size * 0.13, $size * 0.13)
+    New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+    $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose()
+    '{0}  {1}x{1}' -f $path, $size
+}
+
+if ($Icons) {
+    $res = Join-Path $PSScriptRoot '..\android\app\src\main\res'
+    # Launcher icon sizes per screen density (48 dp).
+    $sizes = @{ 'mipmap-mdpi' = 48; 'mipmap-hdpi' = 72; 'mipmap-xhdpi' = 96; 'mipmap-xxhdpi' = 144; 'mipmap-xxxhdpi' = 192 }
+    foreach ($dir in $sizes.Keys) { New-IconPng $sizes[$dir] (Join-Path $res "$dir\ic_launcher.png") $true }
+    New-IconPng 512 (Join-Path $PSScriptRoot '..\docs\store\icon-512.png') $false
+    return
 }
 
 foreach ($scale in 1, 2, 3) { New-Logo $scale; New-EmptyState $scale }

@@ -8,4 +8,6 @@
     <color name="widget_warning">#FFFFB06B</color>
     <color name="widget_over">#FFFFB4AB</color>
     <color name="widget_mic">#FF14967A</color>
+    <!-- Splash screen background (brand green). -->
+    <color name="splash_background">#FF14967A</color>
 </resources>

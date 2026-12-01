@@ -12,6 +12,8 @@ explain every part; the recorded video walks through the code in my own words.
 |---|---|---|
 | Poppins font (`assets/fonts/`) | Google Fonts – https://github.com/google/fonts/tree/main/ofl/poppins | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`) |
 | Logo and empty-state images (`assets/images/`) | Drawn for this project by `tool/generate_images.ps1` | Own work |
+| App icon PNGs (`android/app/src/main/res/mipmap-*`, `docs/store/icon-512.png`) | Drawn by `tool/generate_images.ps1 -Icons` | Own work |
+| Adaptive icon and splash vectors (`res/drawable/ic_launcher_*.xml`) | Own design; mic path from Material Icons "mic" – https://fonts.google.com/icons | Apache 2.0 (mic path) |
 | Material Icons | Bundled with Flutter | Apache 2.0 |
 | Notification icon path (`android/app/src/main/res/drawable/ic_stat_mic.xml`) | Material Icons "mic" – https://fonts.google.com/icons | Apache 2.0 |
 
@@ -47,4 +49,8 @@ Code that follows an example from documentation cites the URL in a comment next 
 | Network security configuration (cleartext HTTP) | https://developer.android.com/privacy-and-security/security-config |
 | App widgets (AppWidgetProvider, RemoteViews, widget info XML) | https://developer.android.com/develop/ui/views/appwidgets/overview |
 | Let users pin a widget (`requestPinAppWidget`) | https://developer.android.com/develop/ui/views/appwidgets/configuration#pin |
+| Adaptive and themed app icons | https://developer.android.com/develop/ui/views/launch/icon_design_adaptive |
+| Splash screens (Android 12 SplashScreen API) | https://developer.android.com/develop/ui/views/launch/splash-screen |
+| Build and release an Android app (Flutter) | https://docs.flutter.dev/deployment/android |
+| Sign your app / Play App Signing | https://developer.android.com/studio/publish/app-signing |
 | Theme-aware widget colours (`RemoteViews.setColorStateList`) | https://developer.android.com/reference/android/widget/RemoteViews#setColorStateList(int,%20java.lang.String,%20int) |
