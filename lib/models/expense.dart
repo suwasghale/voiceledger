@@ -32,6 +32,7 @@ class Expense {
     this.isRecurring = false,
     this.remoteId,
     this.deleted = false,
+    this.sharedFrom,
     this.id,
   });
 
@@ -60,6 +61,7 @@ class Expense {
       updatedAt: DbDate.parse(map['updated_at'] as String),
       remoteId: map['remote_id'] as int?,
       deleted: map['deleted'] == 1,
+      sharedFrom: map['shared_from'] as String?,
     );
   }
 
@@ -140,6 +142,14 @@ class Expense {
   /// Soft-delete flag.
   final bool deleted;
 
+  /// Username of the person who shared this expense with me through the
+  /// API (schema v2), or null for my own expenses. Shared expenses are
+  /// read-only: [amount] is *my share*, [remoteId] is the server's split id.
+  final String? sharedFrom;
+
+  /// True for an expense another user shared with me.
+  bool get isShared => sharedFrom != null;
+
   /// True when I paid (no other payer).
   bool get paidByMe => paidByPersonId == null;
 
@@ -165,6 +175,7 @@ class Expense {
     'updated_at': DbDate.format(updatedAt),
     'remote_id': remoteId,
     'deleted': deleted ? 1 : 0,
+    'shared_from': sharedFrom,
   };
 
   /// Converts to the JSON body the API expects. [categoryName] replaces the
@@ -227,6 +238,7 @@ class Expense {
       updatedAt: updatedAt ?? this.updatedAt,
       remoteId: remoteId ?? this.remoteId,
       deleted: deleted ?? this.deleted,
+      sharedFrom: sharedFrom,
     );
   }
 
@@ -250,7 +262,8 @@ class Expense {
       _sameMs(other.createdAt, createdAt) &&
       _sameMs(other.updatedAt, updatedAt) &&
       other.remoteId == remoteId &&
-      other.deleted == deleted;
+      other.deleted == deleted &&
+      other.sharedFrom == sharedFrom;
 
   @override
   int get hashCode => Object.hash(

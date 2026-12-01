@@ -3,11 +3,15 @@ import 'package:voiceledger/data/data_exceptions.dart';
 import 'package:voiceledger/data/repositories/budget_repository.dart';
 import 'package:voiceledger/data/repositories/category_repository.dart';
 import 'package:voiceledger/data/repositories/person_repository.dart';
+import 'package:voiceledger/data/repositories/sync_repository.dart';
 import 'package:voiceledger/data/seed_data.dart';
 import 'package:voiceledger/models/budget.dart';
 import 'package:voiceledger/models/category.dart';
+import 'package:voiceledger/models/expense.dart';
 import 'package:voiceledger/models/money.dart';
 import 'package:voiceledger/models/person.dart';
+import 'package:voiceledger/models/shared_split.dart';
+import 'package:voiceledger/models/sync_operation.dart';
 import 'package:voiceledger/utils/clock.dart';
 import 'package:voiceledger/utils/date_utils.dart';
 
@@ -130,5 +134,55 @@ AppRepositories fakeRepositories({Clock? clock}) {
     categories: FakeCategoryRepository(),
     people: FakePersonRepository(hasSplits: expenses.personHasSplits),
     budgets: FakeBudgetRepository(),
+    sync: FakeSyncRepository(),
   );
+}
+
+/// Sync repository that remembers what it was asked to merge.
+class FakeSyncRepository implements SyncRepository {
+  /// Waiting changes (tests may add some).
+  final List<SyncOperation> queue = <SyncOperation>[];
+
+  /// Everything merged, for assertions.
+  final List<Object> merged = <Object>[];
+
+  @override
+  Future<List<SyncOperation>> pending() async => List<SyncOperation>.of(queue);
+
+  @override
+  Future<int> pendingCount() async => queue.length;
+
+  @override
+  Future<void> markSent(int operationId) async =>
+      queue.removeWhere((SyncOperation op) => op.id == operationId);
+
+  @override
+  Future<void> markFailed(int operationId, String error) async {}
+
+  @override
+  Future<void> setRemoteId(SyncEntity entity, int localId, int remoteId) async {}
+
+  @override
+  Future<MergeResult> mergePerson(Person incoming) async {
+    merged.add(incoming);
+    return MergeResult.inserted;
+  }
+
+  @override
+  Future<MergeResult> mergeExpense(
+    Expense incoming,
+    List<RemoteShare> shares,
+  ) async {
+    merged.add(incoming);
+    return MergeResult.inserted;
+  }
+
+  @override
+  Future<MergeResult> mergeShared(
+    SharedSplit split, {
+    required int categoryId,
+  }) async {
+    merged.add(split);
+    return MergeResult.inserted;
+  }
 }

@@ -34,8 +34,9 @@ class Person {
     return Person(
       uuid: json['client_uuid'] as String,
       name: json['name'] as String,
-      phone: json['phone'] as String?,
-      email: json['email'] as String?,
+      // The API sends "" for "no phone"; the database uses NULL.
+      phone: _blankToNull(json['phone'] as String?),
+      email: _blankToNull(json['email'] as String?),
       remoteId: json['id'] as int?,
     );
   }
@@ -68,12 +69,13 @@ class Person {
     'remote_id': remoteId,
   };
 
-  /// Converts to the JSON body the API expects.
+  /// Converts to the JSON body the API expects ("" = no phone / e-mail,
+  /// because the server's text fields do not accept null).
   Map<String, Object?> toJson() => <String, Object?>{
     'client_uuid': uuid,
     'name': name,
-    'phone': phone,
-    'email': email,
+    'phone': phone ?? '',
+    'email': email ?? '',
   };
 
   /// Returns a copy with some fields changed.
@@ -109,4 +111,7 @@ class Person {
 
   @override
   String toString() => 'Person($id, $name)';
+
+  static String? _blankToNull(String? value) =>
+      (value == null || value.trim().isEmpty) ? null : value;
 }

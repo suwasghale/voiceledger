@@ -7,6 +7,8 @@ import 'repositories/sqlite_budget_repository.dart';
 import 'repositories/sqlite_category_repository.dart';
 import 'repositories/sqlite_expense_repository.dart';
 import 'repositories/sqlite_person_repository.dart';
+import 'repositories/sqlite_sync_repository.dart';
+import 'repositories/sync_repository.dart';
 
 /// All repositories the app needs, created in one place.
 ///
@@ -21,6 +23,7 @@ class AppRepositories {
     required this.categories,
     required this.people,
     required this.budgets,
+    required this.sync,
   });
 
   /// The real repositories, all sharing one SQLite database.
@@ -29,6 +32,7 @@ class AppRepositories {
     categories: SqliteCategoryRepository(db),
     people: SqlitePersonRepository(db),
     budgets: SqliteBudgetRepository(db),
+    sync: SqliteSyncRepository(db),
   );
 
   /// Expenses and splits.
@@ -42,4 +46,7 @@ class AppRepositories {
 
   /// Monthly budgets.
   final BudgetRepository budgets;
+
+  /// The sync queue and merging of server data (used by `SyncService`).
+  final SyncRepository sync;
 }

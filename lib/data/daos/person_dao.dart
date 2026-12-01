@@ -21,6 +21,16 @@ class PersonDao {
     return rows.map(Person.fromMap).toList();
   }
 
+  /// One person by UUID, or null (used when merging server data).
+  Future<Person?> getByUuid(String uuid) async {
+    final List<Map<String, Object?>> rows = await db.query(
+      _table,
+      where: 'uuid = ?',
+      whereArgs: <Object?>[uuid],
+    );
+    return rows.isEmpty ? null : Person.fromMap(rows.first);
+  }
+
   /// One person, or null.
   Future<Person?> getById(int id) async {
     final List<Map<String, Object?>> rows = await db.query(

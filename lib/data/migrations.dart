@@ -12,14 +12,15 @@ import 'seed_data.dart';
 ///   (`onUpgrade`), so users keep their data when the app is updated.
 ///
 /// Rule: **never edit an old step** after it has been released – add a new
-/// version instead (Phase 11 adds version 2).
+/// version instead (Phase 11 added version 2).
 abstract final class Migrations {
   /// The newest schema version.
-  static const int latest = 1;
+  static const int latest = 2;
 
   /// SQL statements for each version.
   static const Map<int, List<String>> steps = <int, List<String>>{
     1: _v1,
+    2: _v2,
   };
 
   /// Called by sqflite when the database file does not exist yet.
@@ -58,6 +59,14 @@ abstract final class Migrations {
       batch.insert('category', category.toMap());
     }
   }
+
+  // ---------------------------------------------------------------------
+  // Version 2 (Phase 11, sync): expenses other users shared with me.
+  // ALTER TABLE keeps every existing row; old rows get NULL = "mine".
+  // ---------------------------------------------------------------------
+  static const List<String> _v2 = <String>[
+    'ALTER TABLE expense ADD COLUMN shared_from TEXT',
+  ];
 
   // ---------------------------------------------------------------------
   // Version 1 – the initial schema (see docs/PHASE0_PLAN.md §b).
