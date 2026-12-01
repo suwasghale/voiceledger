@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -8,6 +10,7 @@ import 'providers/category_provider.dart';
 import 'providers/expense_provider.dart';
 import 'providers/people_provider.dart';
 import 'providers/settings_provider.dart';
+import 'providers/sync_provider.dart';
 import 'routes.dart';
 import 'services/accelerometer_service.dart';
 import 'services/app_services.dart';
@@ -18,6 +21,7 @@ import 'services/photo_service.dart';
 import 'services/reminder_service.dart';
 import 'services/share_service.dart';
 import 'services/speech_service.dart';
+import 'services/sync_session.dart';
 import 'theme/app_theme.dart';
 import 'utils/clock.dart';
 
@@ -118,6 +122,20 @@ class VoiceLedgerApp extends StatelessWidget {
           update:
               (_, SettingsProvider s, ExpenseProvider e, PeopleProvider? p) =>
                   p!..update(revision: e.revision, currency: s.currency),
+        ),
+        // Account + sync with our API. After a sync brings new data,
+        // ExpenseProvider reloads (and with it History, People, Map…);
+        // after a local change, the "waiting to sync" count updates.
+        ChangeNotifierProxyProvider<ExpenseProvider, SyncProvider>(
+          create: (BuildContext context) => SyncProvider(
+            session: SyncSession(settings.store),
+            client: services.httpClient,
+            repositories: repositories,
+            onDataChanged: () =>
+                unawaited(context.read<ExpenseProvider>().reloadAfterSync()),
+          ),
+          update: (_, ExpenseProvider e, SyncProvider? sync) =>
+              sync!..localRevision(e.revision),
         ),
       ],
       // Builder gives us a context *below* the providers, so we can watch

@@ -212,6 +212,11 @@ class _DetailContent extends StatelessWidget {
           children: <Widget>[
             Chip(label: Text(data.category?.name ?? '—')),
             Chip(label: Text(e.paymentMethod.label)),
+            if (e.sharedFrom case final String owner)
+              Chip(
+                avatar: const Icon(Icons.cloud_download_outlined, size: 18),
+                label: Text('Shared by $owner'),
+              ),
             if (e.isRecurring)
               const Chip(
                 avatar: Icon(Icons.repeat, size: 18),
@@ -275,11 +280,13 @@ class _DetailContent extends StatelessWidget {
             spacing: 12,
             runSpacing: 8,
             children: <Widget>[
-              FilledButton.tonalIcon(
-                onPressed: () => unawaited(openEditExpense(context, e)),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit'),
-              ),
+              // Expenses shared by another user are read-only.
+              if (!e.isShared)
+                FilledButton.tonalIcon(
+                  onPressed: () => unawaited(openEditExpense(context, e)),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit'),
+                ),
               FilledButton.tonalIcon(
                 onPressed: () => unawaited(ExpenseActions.share(context, e)),
                 icon: const Icon(Icons.share_outlined),

@@ -60,7 +60,10 @@ class ExpenseTile extends StatelessWidget {
     final List<String> details = <String>[
       category?.name ?? '',
       when,
-      if (!expense.paidByMe) 'paid by a friend',
+      if (expense.sharedFrom case final String owner)
+        'shared by $owner'
+      else if (!expense.paidByMe)
+        'paid by a friend',
       if (expense.isRecurring) 'monthly',
     ];
 

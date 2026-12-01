@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/money.dart';
 import '../../providers/settings_provider.dart';
+import '../../providers/sync_provider.dart';
 import '../../routes.dart';
 import '../../services/location_service.dart';
 import '../../services/reminder_service.dart';
@@ -118,6 +119,8 @@ class SettingsScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 700),
           child: ListView(
             children: <Widget>[
+              const _Section('Account'),
+              const _SyncTile(),
               const _Section('Money'),
               ListTile(
                 leading: const Icon(Icons.savings_outlined),
@@ -270,4 +273,27 @@ class _Section extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// "Account & sync" row: who is logged in and how many changes wait.
+class _SyncTile extends StatelessWidget {
+  const _SyncTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final SyncProvider sync = context.watch<SyncProvider>();
+    final String status = sync.isLoggedIn
+        ? 'Signed in as ${sync.username}'
+              '${sync.pending > 0 ? ' · ${sync.pending} waiting to sync' : ''}'
+        : 'Not signed in · works offline';
+    return ListTile(
+      leading: Icon(
+        sync.isLoggedIn ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+      ),
+      title: const Text('Account & sync'),
+      subtitle: Text(status),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.pushNamed(context, Routes.sync),
+    );
+  }
 }

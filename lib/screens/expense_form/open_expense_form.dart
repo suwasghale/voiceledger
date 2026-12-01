@@ -33,6 +33,19 @@ Future<void> openAddExpense(BuildContext context) async {
 /// passing the expense as `arguments`.
 Future<void> openEditExpense(BuildContext context, Expense expense) async {
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  // Someone else's expense (synced from the API) is read-only here.
+  if (expense.isShared) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Shared by ${expense.sharedFrom} – only they can change it.',
+          ),
+        ),
+      );
+    return;
+  }
   final ExpenseProvider provider = context.read<ExpenseProvider>();
 
   final Expense? result = await Navigator.pushNamed<Expense>(
