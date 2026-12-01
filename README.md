@@ -50,7 +50,7 @@ Status: ✅ done · 🔜 planned
 | **Receipt photos** with the camera or gallery (`image_picker`), copied into the app's private folder (`path_provider`), thumbnail + full-screen pinch-zoom viewer (Hero + `InteractiveViewer`), replace/remove with file clean-up, attach from the form. **Spending map**: Google Maps with category-coloured markers when a Maps key is configured, otherwise our own offline map (`CustomPainter`: metre grid, scale bar, dots sized by amount, tap to select) + "Open in Maps" through our Kotlin channel (`geo:` intent); This month / All time; map + list side by side on tablets | 10 | ✅ |
 | **Sync & sharing with our own Django REST API** (`backend/`, token auth, 35 API tests): register/login, *offline-first* sync of the `sync_queue` (push oldest-first as idempotent upserts, then pull `?updated_since=` with *last write wins*), contacts linked to other users by e-mail/phone, **splits shared with me** appear as read-only expenses ("You owe aarav Rs 425"), `http` + JSON model classes, `FutureBuilder` loading/error/Retry, schema **v2** migration (`shared_from`) | 11 | ✅ |
 | **Android home-screen widget** written in Kotlin (`AppWidgetProvider` + `RemoteViews`, no package): "Safe to spend today" with a progress bar that turns orange/red, light + dark colours, a **mic button that opens voice capture**, updates the moment an expense changes (Dart → `WidgetChannel` MethodChannel, values kept in native SharedPreferences so it works while the app is closed), warns when the figure is from an earlier day, and *Settings → Add widget* asks the launcher to pin it | 12 | ✅ |
-| App icon, splash screen, release build | 14 | 🔜 |
+| **App icon** (adaptive vector icon + Android 13 themed/monochrome layer, Play Store 512 px icon), **splash screen** (Android 12+ SplashScreen API and a launch background for older phones), **signed release build** (upload key from a git-ignored `key.properties`), [release guide](docs/RELEASE.md), [privacy policy](docs/PRIVACY.md), [video plan](docs/VIDEO_SCRIPT.md) | 14 | ✅ |
 
 ## How voice capture works (platform channels)
 
@@ -141,6 +141,10 @@ safe today = allowance − spent today.
 |---|---|---|---|
 | <img src="docs/screenshots/phase12-add-widget.png" width="180"> | <img src="docs/screenshots/phase12-home-widget.png" width="180"> | <img src="docs/screenshots/phase12-widget-light.png" width="200"><br><img src="docs/screenshots/phase12-widget-dark.png" width="200"> | <img src="docs/screenshots/phase12-mic-opens-voice.png" width="180"> |
 
+| Splash screen | App icon (adaptive) |
+|---|---|
+| <img src="docs/screenshots/phase14-splash.png" width="180"> | <img src="docs/screenshots/phase14-app-icon.png" width="360"> |
+
 Tablet master–detail History:
 
 <img src="docs/screenshots/phase6-tablet-two-pane.png" width="600">
@@ -176,7 +180,7 @@ Full details in [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md).
 | 4. State & lists (Phase 6) | `GridView` (`SliverGrid` with max-extent delegate) in `lib/screens/categories/categories_screen.dart`; History `ListView.builder` with day headers, search (`SearchBar`) and `ChoiceChip` filters, screen-scoped `ChangeNotifierProxyProvider` (`lib/providers/history_controller.dart`); `FutureBuilder` in `expense_detail_screen.dart` and the Categories grid |
 | 4. State & lists | `setState` (`HomeShell`, ring toggle in `dashboard_header.dart`); lifting state up (`quick_add_sheet.dart` ↔ `parsed_preview_list.dart`); Provider: `MultiProvider` + `ChangeNotifierProxyProvider` in `lib/app.dart`, `lib/providers/`; `ListView.builder` + `Dismissible` in `home_screen.dart` |
 | 5. APIs & JSON | `lib/services/api_client.dart`: `http` GET/POST/PATCH with JSON bodies, token header, pagination (`next` links), timeout, error mapping to a *sealed* `ApiException` hierarchy; JSON → model classes: `SharedSplit.fromJson` (`lib/models/shared_split.dart`), `Expense.fromJson/toJson`, `Person.fromJson/toJson`; async/await + try/catch in `lib/services/sync_service.dart` and `lib/providers/sync_provider.dart`; **FutureBuilder** with loading / error + Retry / data states in `lib/screens/sync/sync_screen.dart` (`SharedWithMeList`); the API itself in `backend/` |
-| 6. Local storage & deployment | sqflite CRUD: `lib/data/` (DAOs, repositories, `migrations.dart`); SharedPreferences: `lib/data/settings_store.dart` + `lib/providers/settings_provider.dart` (theme, currency, default budget, shake, reminder, UI style); release in Phase 14 |
+| 6. Local storage & deployment | sqflite CRUD: `lib/data/` (DAOs, repositories, `migrations.dart`); SharedPreferences: `lib/data/settings_store.dart` + `lib/providers/settings_provider.dart` (theme, currency, default budget, shake, reminder, UI style); **app icon** (`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`), **splash screen** (`res/values-v31/styles.xml`, `res/drawable/launch_background.xml`), **release build** signed with an upload key (`android/app/build.gradle.kts`, [docs/RELEASE.md](docs/RELEASE.md): App Bundle, versioning, Play Console listing, content rating, data safety, testing tracks) |
 | 2. Material vs Cupertino | `lib/screens/style_demo/style_demo_screen.dart` (same form built with both widget families) |
 | Dart classes, operators, enums | `lib/models/money.dart` (operator overloading, value equality), `lib/models/payment_method.dart` (enhanced enum), `lib/data/data_exceptions.dart` (sealed class) |
 
@@ -255,6 +259,18 @@ MAPS_API_KEY=your-key-here
 `${MAPS_API_KEY}`; `AppChannel.kt` (`hasMapsKey`) tells Dart whether a key is
 present, and the Map tab picks Google Maps or the offline map. Get a key
 (Maps SDK for Android) at https://developers.google.com/maps/documentation/android-sdk/get-api-key.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/SETUP.md](docs/SETUP.md) | installing Flutter, Android SDK, emulators, phone |
+| [docs/PHASE0_PLAN.md](docs/PHASE0_PLAN.md) | structure, database schema, routes, phase plan |
+| [docs/TESTING.md](docs/TESTING.md) | what every test proves, how to run, coverage, manual checklist |
+| [docs/RELEASE.md](docs/RELEASE.md) | signed release, versioning, Google Play |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | privacy policy |
+| [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | 9-minute video plan with timestamps |
+| [backend/README.md](backend/README.md) | the Django REST API |
 
 ## Licence & credits
 
