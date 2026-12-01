@@ -39,3 +39,9 @@ Code that follows an example from documentation cites the URL in a comment next 
 | Maps API key from `local.properties` | https://developers.google.com/maps/documentation/android-sdk/secrets-gradle-plugin |
 | `geo:` URI intent (open a place in a maps app) | https://developer.android.com/guide/components/intents-common#Maps |
 | Equirectangular projection | https://en.wikipedia.org/wiki/Equirectangular_projection |
+| Django 5.2 documentation (models, constraints, management commands) | https://docs.djangoproject.com/en/5.2/ |
+| Django REST Framework (serializers, viewsets, routers, TokenAuthentication, pagination, APITestCase) | https://www.django-rest-framework.org/ |
+| `http` package and `MockClient` | https://pub.dev/packages/http |
+| Fetch data from the internet (Flutter cookbook) | https://docs.flutter.dev/cookbook/networking/fetch-data |
+| Android emulator networking (10.0.2.2) | https://developer.android.com/studio/run/emulator-networking |
+| Network security configuration (cleartext HTTP) | https://developer.android.com/privacy-and-security/security-config |
