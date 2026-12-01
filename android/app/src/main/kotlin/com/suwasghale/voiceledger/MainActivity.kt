@@ -8,6 +8,7 @@ import com.suwasghale.voiceledger.channels.PermissionHelper
 import com.suwasghale.voiceledger.channels.ShareChannel
 import com.suwasghale.voiceledger.channels.SpeechChannel
 import com.suwasghale.voiceledger.reminder.ReminderChannel
+import com.suwasghale.voiceledger.widget.WidgetChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -33,8 +34,9 @@ class MainActivity : FlutterActivity() {
         accelerometer = AccelerometerChannel(this).also { it.register(messenger) }
         LocationChannel(this, permissions).register(messenger)
         ReminderChannel(this, permissions).register(messenger)
+        WidgetChannel(this).register(messenger)
         app.register(messenger)
-        // Was the app started by tapping the reminder notification?
+        // Was the app started by the reminder notification or the widget's mic?
         app.handleIntent(intent, appRunning = false)
     }
 

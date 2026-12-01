@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 
 import 'package:voiceledger/services/accelerometer_service.dart';
 import 'package:voiceledger/services/app_services.dart';
+import 'package:voiceledger/services/home_widget_service.dart';
 import 'package:voiceledger/services/launch_actions.dart';
 import 'package:voiceledger/services/location_service.dart';
 import 'package:voiceledger/services/map_service.dart';
@@ -154,6 +155,30 @@ class FakeMapService implements MapService {
   }) async => opened.add((lat: lat, lng: lng, label: label));
 }
 
+/// Home-screen widget fake: records what the app sent.
+class FakeHomeWidgetService implements HomeWidgetService {
+  /// Every update, in order.
+  final List<HomeWidgetData> updates = <HomeWidgetData>[];
+
+  /// What [requestPin] answers (false = launcher cannot pin).
+  bool canPin = true;
+
+  /// How many pin requests were made.
+  int pinRequests = 0;
+
+  @override
+  Future<void> update(HomeWidgetData data) async => updates.add(data);
+
+  @override
+  Future<bool> requestPin() async {
+    pinRequests++;
+    return canPin;
+  }
+
+  @override
+  Future<int> count() async => 0;
+}
+
 /// All fakes together, so a test can inspect any of them.
 class FakeServices {
   /// Creates fresh fakes (any can be replaced).
@@ -167,7 +192,9 @@ class FakeServices {
     FakePhotoService? photos,
     FakeMapService? maps,
     MockClientHandler? server,
+    FakeHomeWidgetService? homeWidget,
   }) : server = server ?? offlineServer,
+       homeWidget = homeWidget ?? FakeHomeWidgetService(),
        share = share ?? FakeShareService(),
        speech = speech ?? FakeSpeechService(),
        accelerometer = accelerometer ?? FakeAccelerometer(),
@@ -211,6 +238,9 @@ class FakeServices {
     return server(request);
   });
 
+  /// Home-screen widget fake.
+  final FakeHomeWidgetService homeWidget;
+
   /// Photo fake.
   final FakePhotoService photos;
 
@@ -228,5 +258,6 @@ class FakeServices {
     photos: photos,
     maps: maps,
     httpClient: _http,
+    homeWidget: homeWidget,
   );
 }

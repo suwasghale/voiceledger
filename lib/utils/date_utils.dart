@@ -33,6 +33,10 @@ abstract final class CalendarUtils {
       '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}';
 
+  /// Day key, e.g. `2026-12-01` (same format as Kotlin's `LocalDate`).
+  static String dayKey(DateTime date) =>
+      '${monthKey(date)}-${date.day.toString().padLeft(2, '0')}';
+
   /// Midnight at the start of [date]'s day (local time).
   static DateTime startOfDay(DateTime date) =>
       DateTime(date.year, date.month, date.day);

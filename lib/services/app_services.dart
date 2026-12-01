@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 
 import 'accelerometer_service.dart';
+import 'home_widget_service.dart';
 import 'launch_actions.dart';
 import 'location_service.dart';
 import 'map_service.dart';
@@ -26,6 +27,7 @@ class AppServices {
     required this.photos,
     required this.maps,
     required this.httpClient,
+    required this.homeWidget,
   });
 
   /// The real services, backed by Kotlin platform channels.
@@ -39,6 +41,7 @@ class AppServices {
     photos: PlatformPhotoService(),
     maps: const PlatformMapService(),
     httpClient: http.Client(),
+    homeWidget: const PlatformHomeWidgetService(),
   );
 
   /// Android share sheet.
@@ -67,4 +70,7 @@ class AppServices {
 
   /// HTTP connection to our API (tests pass a `MockClient`).
   final http.Client httpClient;
+
+  /// The "Safe to spend today" home-screen widget.
+  final HomeWidgetService homeWidget;
 }

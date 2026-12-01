@@ -18,7 +18,7 @@ void main() {
     WidgetTester tester, {
     AppRepositories? repos,
   }) async {
-    useScreen(tester, const Size(420, 1400));
+    useScreen(tester, const Size(420, 1800));
     final SettingsProvider settings = SettingsProvider(MemorySettingsStore());
     await pumpApp(tester, repositories: repos, settings: settings, now: now);
     await tester.tap(find.byTooltip('Settings'));

@@ -7,6 +7,7 @@ import '../../models/money.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/sync_provider.dart';
 import '../../routes.dart';
+import '../../services/home_widget_service.dart';
 import '../../services/location_service.dart';
 import '../../services/reminder_service.dart';
 import '../../utils/money_format.dart';
@@ -107,6 +108,25 @@ class SettingsScreen extends StatelessWidget {
     if (time != null) await settings.setReminderTime(time);
   }
 
+  /// Asks the launcher to place the widget; if it cannot, explains how to
+  /// add it by hand.
+  Future<void> _addWidget(BuildContext context) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final bool asked = await context.read<HomeWidgetService>().requestPin();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            asked
+                ? 'Confirm on the home screen to add the widget.'
+                : 'Long-press an empty spot on your home screen, choose '
+                      'Widgets, then VoiceLedger.',
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final SettingsProvider s = context.watch<SettingsProvider>();
@@ -182,6 +202,15 @@ class SettingsScreen extends StatelessWidget {
                 leading: const Icon(Icons.notification_add_outlined),
                 title: const Text('Send a test reminder now'),
                 onTap: () => unawaited(context.read<ReminderService>().showNow()),
+              ),
+              const _Section('Home-screen widget'),
+              ListTile(
+                leading: const Icon(Icons.widgets_outlined),
+                title: const Text('Add "Safe to spend" widget'),
+                subtitle: const Text(
+                  "See today's budget and log by voice from the home screen",
+                ),
+                onTap: () => unawaited(_addWidget(context)),
               ),
               const _Section('Location'),
               SwitchListTile(

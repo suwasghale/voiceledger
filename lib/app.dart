@@ -14,6 +14,7 @@ import 'providers/sync_provider.dart';
 import 'routes.dart';
 import 'services/accelerometer_service.dart';
 import 'services/app_services.dart';
+import 'services/home_widget_service.dart';
 import 'services/launch_actions.dart';
 import 'services/location_service.dart';
 import 'services/map_service.dart';
@@ -73,6 +74,7 @@ class VoiceLedgerApp extends StatelessWidget {
         Provider<LaunchActions>.value(value: services.launch),
         Provider<PhotoService>.value(value: services.photos),
         Provider<MapService>.value(value: services.maps),
+        Provider<HomeWidgetService>.value(value: services.homeWidget),
         // `.value` because the object was already created in main().
         ChangeNotifierProvider<SettingsProvider>.value(value: settings),
         // `..load()` is the cascade operator: create the object, call
@@ -136,6 +138,17 @@ class VoiceLedgerApp extends StatelessWidget {
           ),
           update: (_, ExpenseProvider e, SyncProvider? sync) =>
               sync!..localRevision(e.revision),
+        ),
+        // Home-screen widget: whenever the budget numbers change, send the
+        // new "Safe to spend today" to Android. `lazy: false` creates it
+        // at start-up even though no screen reads it.
+        ProxyProvider<BudgetProvider, HomeWidgetUpdater>(
+          lazy: false,
+          create: (_) => HomeWidgetUpdater(services.homeWidget, clock: clock),
+          update: (_, BudgetProvider budget, HomeWidgetUpdater? widget) {
+            unawaited(widget!.budgetChanged(budget.safeToSpend));
+            return widget;
+          },
         ),
       ],
       // Builder gives us a context *below* the providers, so we can watch

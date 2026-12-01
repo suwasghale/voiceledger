@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Safe to spend today, and a mic button to log an expense by voice.</string>
+    <string name="widget_mic_label">Log an expense by voice</string>
+</resources>

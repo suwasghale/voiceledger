@@ -45,3 +45,6 @@ Code that follows an example from documentation cites the URL in a comment next 
 | Fetch data from the internet (Flutter cookbook) | https://docs.flutter.dev/cookbook/networking/fetch-data |
 | Android emulator networking (10.0.2.2) | https://developer.android.com/studio/run/emulator-networking |
 | Network security configuration (cleartext HTTP) | https://developer.android.com/privacy-and-security/security-config |
+| App widgets (AppWidgetProvider, RemoteViews, widget info XML) | https://developer.android.com/develop/ui/views/appwidgets/overview |
+| Let users pin a widget (`requestPinAppWidget`) | https://developer.android.com/develop/ui/views/appwidgets/configuration#pin |
+| Theme-aware widget colours (`RemoteViews.setColorStateList`) | https://developer.android.com/reference/android/widget/RemoteViews#setColorStateList(int,%20java.lang.String,%20int) |
