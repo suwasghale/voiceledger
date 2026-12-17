@@ -23,6 +23,7 @@ class MainActivity : FlutterActivity() {
     private lateinit var permissions: PermissionHelper
     private var speech: SpeechChannel? = null
     private var accelerometer: AccelerometerChannel? = null
+    private val ledger = LedgerChannel(this)
     private val app = AppChannel(this)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -35,9 +36,14 @@ class MainActivity : FlutterActivity() {
         LocationChannel(this, permissions).register(messenger)
         ReminderChannel(this, permissions).register(messenger)
         WidgetChannel(this).register(messenger)
+        ledger.register(messenger)
         app.register(messenger)
         // Was the app started by the reminder notification or the widget's mic?
         app.handleIntent(intent, appRunning = false)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!ledger.handle(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
     }
 
     /** The app was already open and a notification tap brought it back. */

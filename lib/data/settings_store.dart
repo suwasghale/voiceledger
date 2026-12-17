@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A tiny key–value store for settings (theme, currency, budget…).
@@ -38,6 +39,9 @@ class SharedPreferencesStore implements SettingsStore {
   SharedPreferencesStore._(this._prefs);
 
   final SharedPreferencesWithCache _prefs;
+  static const _channel = MethodChannel('voiceledger/ledger');
+  static const _token = 'api_token';
+  String? _sessionToken;
 
   /// Opens the store. Only keys in [allowList] can be read or written.
   static Future<SharedPreferencesStore> create(Set<String> allowList) async {
@@ -45,11 +49,30 @@ class SharedPreferencesStore implements SettingsStore {
         await SharedPreferencesWithCache.create(
           cacheOptions: SharedPreferencesWithCacheOptions(allowList: allowList),
         );
-    return SharedPreferencesStore._(prefs);
+    final store = SharedPreferencesStore._(prefs);
+    if (allowList.contains(_token)) {
+      final stored = prefs.getString(_token);
+      if (stored != null) {
+        try {
+          if (stored.startsWith('v1:')) {
+            store._sessionToken = await _channel.invokeMethod<String>(
+              'open',
+              stored.substring(3),
+            );
+          } else {
+            await store.setString(_token, stored);
+          }
+        } on PlatformException {
+          await prefs.remove(_token);
+        }
+      }
+    }
+    return store;
   }
 
   @override
-  String? getString(String key) => _prefs.getString(key);
+  String? getString(String key) =>
+      key == _token ? _sessionToken : _prefs.getString(key);
 
   @override
   int? getInt(String key) => _prefs.getInt(key);
@@ -58,8 +81,13 @@ class SharedPreferencesStore implements SettingsStore {
   bool? getBool(String key) => _prefs.getBool(key);
 
   @override
-  Future<void> setString(String key, String value) =>
-      _prefs.setString(key, value);
+  Future<void> setString(String key, String value) async {
+    if (key != _token) return _prefs.setString(key, value);
+    final sealed = await _channel.invokeMethod<String>('seal', value);
+    if (sealed == null) throw StateError('Could not protect session');
+    await _prefs.setString(key, 'v1:$sealed');
+    _sessionToken = value;
+  }
 
   @override
   Future<void> setInt(String key, int value) => _prefs.setInt(key, value);
@@ -68,5 +96,8 @@ class SharedPreferencesStore implements SettingsStore {
   Future<void> setBool(String key, bool value) => _prefs.setBool(key, value);
 
   @override
-  Future<void> remove(String key) => _prefs.remove(key);
+  Future<void> remove(String key) async {
+    if (key == _token) _sessionToken = null;
+    await _prefs.remove(key);
+  }
 }
