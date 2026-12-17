@@ -24,10 +24,12 @@ class AppRepositories {
     required this.people,
     required this.budgets,
     required this.sync,
+    this.database,
   });
 
   /// The real repositories, all sharing one SQLite database.
   factory AppRepositories.sqlite(DatabaseHelper db) => AppRepositories(
+    database: db,
     expenses: SqliteExpenseRepository(db),
     categories: SqliteCategoryRepository(db),
     people: SqlitePersonRepository(db),
@@ -37,6 +39,9 @@ class AppRepositories {
 
   /// Expenses and splits.
   final ExpenseRepository expenses;
+
+  /// Local ledger for transactions spanning multiple tables.
+  final DatabaseHelper? database;
 
   /// Categories and their keywords.
   final CategoryRepository categories;

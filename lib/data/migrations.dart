@@ -15,12 +15,26 @@ import 'seed_data.dart';
 /// version instead (Phase 11 added version 2).
 abstract final class Migrations {
   /// The newest schema version.
-  static const int latest = 2;
+  static const int latest = 3;
 
   /// SQL statements for each version.
   static const Map<int, List<String>> steps = <int, List<String>>{
     1: _v1,
     2: _v2,
+    3: [
+      '''CREATE TABLE trip (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL CHECK(length(trim(name)) > 0),
+        currency TEXT NOT NULL,
+        advance INTEGER NOT NULL CHECK(advance >= 0)
+      )''',
+      '''CREATE TABLE trip_item (
+        expense_id INTEGER PRIMARY KEY REFERENCES expense(id) ON DELETE CASCADE,
+        trip_id INTEGER NOT NULL REFERENCES trip(id) ON DELETE CASCADE,
+        personal INTEGER NOT NULL CHECK(personal IN (0,1))
+      )''',
+      'CREATE INDEX trip_items ON trip_item(trip_id)',
+    ],
   };
 
   /// Called by sqflite when the database file does not exist yet.

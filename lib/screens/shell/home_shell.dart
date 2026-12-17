@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../data/app_repositories.dart';
 import '../../routes.dart';
 import '../../utils/breakpoints.dart';
 import '../../widgets/app_triggers.dart';
@@ -12,6 +14,7 @@ import '../history/history_screen.dart';
 import '../home/home_screen.dart';
 import '../map/map_screen.dart';
 import '../people/people_screen.dart' show PeopleScreen, addPersonWithDialog;
+import '../reports_screen.dart';
 
 /// One tab of the [HomeShell]: its label, icons and page.
 class ShellDestination {
@@ -121,6 +124,21 @@ class _HomeShellState extends State<HomeShell> {
           appBar: AppBar(
             title: Text(tabs[_selectedIndex].label),
             actions: <Widget>[
+              if (_selectedIndex == 0 && context.read<AppRepositories>().database != null)
+                IconButton(
+                  tooltip: 'Reports & trips',
+                  icon: const Icon(Icons.bar_chart),
+                  onPressed: () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ReportsScreen()),
+                  ),
+                ),
+              if (_selectedIndex == 0)
+                IconButton(
+                  tooltip: 'Quick add',
+                  icon: const Icon(Icons.keyboard_outlined),
+                  onPressed: () => unawaited(showCaptureSheet(context, voice: false)),
+                ),
               if (_selectedIndex == 0)
                 IconButton(
                   tooltip: 'Add expense with the form',

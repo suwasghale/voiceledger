@@ -59,7 +59,7 @@ void main() {
   );
 
   group('schema (migration v1)', () {
-    test('creates all six tables and the version number', () async {
+    test('creates all eight tables and the version number', () async {
       final Database db = await helper.database;
       final List<Map<String, Object?>> rows = await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -73,6 +73,8 @@ void main() {
         'expense_split',
         'person',
         'sync_queue',
+        'trip',
+        'trip_item',
       ]);
       expect(await db.getVersion(), Migrations.latest);
     });
