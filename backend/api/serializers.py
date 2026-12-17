@@ -81,7 +81,7 @@ class LoginSerializer(serializers.Serializer):
 def token_response(user) -> dict:
     """The JSON both register and login return."""
     token, _ = Token.objects.get_or_create(user=user)
-    return {"token": token.key, "username": user.username, "email": user.email}
+    return {"id": user.pk, "token": token.key, "username": user.username, "email": user.email}
 
 
 # ----------------------------------------------------------------- people ---

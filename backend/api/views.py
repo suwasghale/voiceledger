@@ -194,3 +194,10 @@ class MeView(ServerTimeMixin, generics.GenericAPIView):
                 "server_time": request.server_time.isoformat(),
             }
         )
+
+    def delete(self, request):
+        password = request.data.get("password")
+        if not isinstance(password, str) or not request.user.check_password(password):
+            raise ValidationError({"password": "Check your current password."})
+        request.user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

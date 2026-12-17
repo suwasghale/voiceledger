@@ -1,49 +1,28 @@
-# VoiceLedger – Privacy policy
+VoiceLedger privacy policy
+Updated 16 December 2026
 
-*Last updated: 1 December 2026*
+VoiceLedger is an Android expense tracker developed by Suwas Ghale. For private questions or requests, email suwasghale2281@gmail.com.
 
-VoiceLedger is a personal expense tracker. It is built so that **your data
-stays on your phone** unless you choose to sync it.
+Local records
 
-## What the app stores, and where
+VoiceLedger keeps expenses, people and contact details you enter, splits, budgets, trips, settings and receipt copies in private app storage. The optional home widget displays budget information on your home screen. Deleted expenses can remain in local storage for undo and synchronization. Clearing app storage deletes the local ledger, including receipt copies. Keep a backup before changing phones.
 
-| Data | Where it is kept | Why |
-|---|---|---|
-| Expenses, budgets, categories, people you split with | in the app's private database **on your phone** | the app's main purpose |
-| Settings (currency, theme, reminder time…) | on your phone | to remember your choices |
-| Receipt photos | in the app's private folder on your phone | to show them with the expense |
-| Location of an expense (only if you switch on *Save location*) | with that expense, on your phone | the spending map |
+Permissions and service providers
 
-## Permissions
+When you use voice entry, Android’s speech service processes your speech. Depending on the provider, device and language, audio may be sent to that provider over the internet. VoiceLedger saves the confirmed expense details and does not retain audio recordings. You can type instead.
 
-* **Microphone** – only while you are logging an expense by voice. Speech
-  is turned into text by your phone's speech recognition service (which may
-  be provided by Google, under its own privacy policy). VoiceLedger keeps
-  only the resulting text, never audio.
-* **Location** – only if you switch on *Save location with expenses*.
-* **Camera / photos** – only when you add a receipt photo.
-* **Notifications** – only if you switch on the daily reminder.
+Saving location is optional. If enabled, VoiceLedger records coordinates with your expense. When a Google map is configured, Google Maps may receive network, device and map viewport information to display the map. Opening another mapping app sends the selected location to that app.
 
-You can refuse any of them; the rest of the app keeps working.
+Choosing a receipt uses the camera or photo picker. Notifications are optional for reminders. You can change permissions in Android settings.
 
-## Optional sync
+Files and sharing
 
-Sync is **off** until you create an account in *Settings → Account &
-sync*. Then your username, e-mail, optional phone number, expenses, the
-people you split with and their shares are sent to the VoiceLedger server
-so you can back them up and share splits. If an expense has a saved
-location, its coordinates are sent with it (for the map on your other
-devices). Receipt photos are never sent. People you add with an e-mail or
-phone number can see their share of an expense you split with them.
+When you export, your chosen document provider receives the file. CSV files include spending details. Unencrypted JSON backups include ledger records, saved locations, contacts, category settings, individual monthly budgets and trips. They exclude receipt photos, account credentials and app preferences. Trip ZIP exports include an itemized statement and attached receipt images, which may contain personal information. Any app you choose for sharing receives the selected message. You control these copies and their deletion.
 
-Log out at any time; your data stays on the phone. To delete your server
-account and data, contact the address below.
+Optional cloud accounts
 
-## What the app does **not** do
+Where Account & sync is available, signing in links this ledger to the configured server. Sync sends your account information, expenses, saved coordinates, contacts and split details. Matching contacts can see expenses shared with them. Trip assignments and receipt photos stay local. Login credentials are sent to the server for authentication. The app protects the stored session token using Android Keystore.
 
-No advertising, no analytics, no tracking, no selling of data.
+Logging out leaves local records on this device. To permanently delete your server account, use Settings → Account & sync → Delete cloud account or visit /delete-account/ on your VoiceLedger server. Confirm with your password. This removes your profile, login token, contacts, expenses and associated splits from the active server database. Other people's own records, previously downloaded copies and exported files remain under their control. Contact the developer privately for assistance.
 
-## Contact
-
-Questions or deletion requests: open an issue at
-<https://github.com/suwasghale/voiceledger/issues>.
+VoiceLedger does not sell your data or include advertising or analytics SDKs.

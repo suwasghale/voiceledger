@@ -88,3 +88,26 @@ class MeTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["username"], "suwas")
         self.assertIn("server_time", response.data)
+
+
+class DeletionTests(APITestCase):
+    def test_delete_requires_password_and_removes_only_current_account(self):
+        owner = make_user("guide")
+        other = make_user("other")
+        client = client_for(owner)
+        self.assertEqual(client.delete("/api/me", {"password": "wrong"}, format="json").status_code, 400)
+        self.assertEqual(client.delete("/api/me", {"password": PASSWORD}, format="json").status_code, 204)
+        self.assertFalse(User.objects.filter(pk=owner.pk).exists())
+        self.assertTrue(User.objects.filter(pk=other.pk).exists())
+        self.assertEqual(client.get("/api/me").status_code, 401)
+
+    def test_web_deletion_requires_explicit_confirmation(self):
+        owner = make_user("guide")
+        self.assertContains(self.client.get("/privacy/"), "VoiceLedger")
+        self.assertContains(self.client.get("/delete-account/"), "csrfmiddlewaretoken")
+        fields = {"username": owner.username, "password": PASSWORD}
+        self.assertEqual(self.client.post("/delete-account/", fields).status_code, 400)
+        self.assertTrue(User.objects.filter(pk=owner.pk).exists())
+        fields["confirm"] = "yes"
+        self.assertContains(self.client.post("/delete-account/", fields), "has been deleted")
+        self.assertFalse(User.objects.filter(pk=owner.pk).exists())

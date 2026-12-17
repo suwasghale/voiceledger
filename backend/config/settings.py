@@ -28,6 +28,12 @@ _load_dotenv()
 # laptop only and is useless to an attacker because it is public.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-do-not-use")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+if not DEBUG:
+    if not os.environ.get("DJANGO_SECRET_KEY") or not os.environ.get("DJANGO_ALLOWED_HOSTS"):
+        raise RuntimeError("Set DJANGO_SECRET_KEY and DJANGO_ALLOWED_HOSTS for production.")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 # 10.0.2.2 is how the Android emulator reaches the laptop. For a real phone
 # on Wi-Fi add the laptop's LAN IP (e.g. 192.168.18.91).
 ALLOWED_HOSTS = [

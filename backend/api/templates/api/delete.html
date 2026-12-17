@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete your VoiceLedger account</title>
+<style>body{font:1.1rem/1.5 system-ui;max-width:34rem;margin:8vh auto;padding:1rem}input,button{font:inherit;padding:.5rem}label{display:block;margin:1rem 0}button{background:#962126;color:white;border:0;border-radius:.4rem}</style>
+<main><h1>Delete your VoiceLedger account</h1>
+{% if deleted %}<p>Your server account has been deleted.</p>{% else %}
+<p>This permanently deletes your server login, profile, contacts, expenses and splits you created. Copies on devices, exported files and records other people created stay with their owners.</p>
+{% if error %}<p role="alert">Check your account credentials and confirm deletion.</p>{% endif %}
+<form method="post">{% csrf_token %}
+<label>Username<br><input name="username" autocomplete="username" required></label>
+<label>Password<br><input type="password" name="password" autocomplete="current-password" required></label>
+<label><input type="checkbox" name="confirm" value="yes" required> I understand this is permanent.</label>
+<button>Delete my account permanently</button></form>{% endif %}</main></html>
