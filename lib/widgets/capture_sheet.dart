@@ -95,7 +95,9 @@ class _CaptureSheetState extends State<CaptureSheet> {
     );
     if (!_typing) {
       // Start after the first frame, when the sheet is on screen.
-      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_voice.start()));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_voice.start());
+      });
     }
   }
 
@@ -112,7 +114,9 @@ class _CaptureSheetState extends State<CaptureSheet> {
     final VoicePhase phase = _voice.phase;
     if (phase != _lastPhase) {
       // A light tap you can feel: "I'm listening".
-      if (phase == VoicePhase.listening) unawaited(HapticFeedback.lightImpact());
+      if (phase == VoicePhase.listening) {
+        unawaited(HapticFeedback.lightImpact());
+      }
       _lastPhase = phase;
     }
     // Parse the live text while talking, so cards appear as you speak.
@@ -125,6 +129,7 @@ class _CaptureSheetState extends State<CaptureSheet> {
 
   List<ParsedExpense> _parse(String sentence) {
     final ExpenseProvider expenses = context.read<ExpenseProvider>();
+    if (!context.read<CategoryProvider>().isLoaded) return const [];
     return ExpenseParser(
       categories: context.read<CategoryProvider>().categories,
       currency: expenses.currency,
@@ -252,7 +257,8 @@ class _CaptureSheetState extends State<CaptureSheet> {
         child: Text(
           status,
           textAlign: TextAlign.center,
-          style: (phase == VoicePhase.listening && heard.isNotEmpty) ||
+          style:
+              (phase == VoicePhase.listening && heard.isNotEmpty) ||
                   phase == VoicePhase.done
               ? text.titleMedium?.copyWith(fontStyle: FontStyle.italic)
               : text.bodyMedium?.copyWith(
@@ -287,7 +293,9 @@ class _CaptureSheetState extends State<CaptureSheet> {
         onChanged: (String v) => setState(() => _items = _parse(v)),
         onSubmitted: (_) => unawaited(_save()),
         decoration: InputDecoration(
-          hintText: 'Paid 850 for lunch, split with Aarav',
+          hintText: context.read<SettingsProvider>().speechLocale == 'ne-NP'
+              ? 'चिया ५० अनि पेट्रोल ५००'
+              : 'Paid 850 for lunch, split with Aarav',
           prefixIcon: const Icon(Icons.edit_note),
           errorText: unclear ? 'No amount found yet' : null,
           suffixIcon: IconButton(
@@ -297,6 +305,24 @@ class _CaptureSheetState extends State<CaptureSheet> {
           ),
         ),
       ),
+      if (_text.text.isEmpty)
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final example in [
+              'Tea 50 and petrol 500',
+              'चिया ५० अनि पेट्रोल ५००',
+              'chiya pachas',
+            ])
+              ActionChip(
+                label: Text(example),
+                onPressed: () {
+                  _text.text = example;
+                  setState(() => _items = _parse(example));
+                },
+              ),
+          ],
+        ),
     ];
   }
 }

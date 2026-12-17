@@ -11,6 +11,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/budget_calculator.dart';
 import '../../utils/money_format.dart';
 import '../../widgets/budget_dialog.dart';
+import '../../widgets/capture_sheet.dart';
 import '../../widgets/safe_to_spend_ring.dart';
 
 /// The top card of the dashboard: the ring and three small totals.
@@ -106,9 +107,7 @@ class _DashboardHeaderState extends State<DashboardHeader> {
           progress: progress,
           color: color,
           centerTitle: title,
-          centerValue: MoneyFormat.format(
-            value.isNegative ? -value : value,
-          ),
+          centerValue: MoneyFormat.format(value.isNegative ? -value : value),
           centerSubtitle: subtitle,
           // setState flips the toggle; the ring animates to the new value.
           onTap: () => setState(() => _showMonth = !_showMonth),
@@ -135,19 +134,25 @@ class _NoBudget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(
         children: <Widget>[
-          Image.asset(
-            'assets/images/logo.png',
-            width: 72,
-            excludeFromSemantics: true,
-          ),
+          if (context.watch<ExpenseProvider>().monthSpent.isZero)
+            FilledButton.icon(
+              onPressed: () =>
+                  unawaited(showCaptureSheet(context, voice: false)),
+              icon: const Icon(Icons.keyboard_outlined),
+              label: const Text('Type or try an example'),
+            )
+          else
+            const Icon(Icons.savings_outlined, size: 40),
           const SizedBox(height: 12),
           Text(
-            'Set a monthly budget to see what is safe to spend each day.',
+            context.watch<ExpenseProvider>().monthSpent.isZero
+                ? 'Log an expense in English or Nepali. You can set a budget later.'
+                : 'Set a monthly budget to see what is safe to spend each day.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(
+          OutlinedButton.icon(
             onPressed: () => unawaited(onSetBudget()),
             icon: const Icon(Icons.savings_outlined),
             label: const Text('Set budget'),

@@ -156,6 +156,7 @@ class SpeechChannel(
 
     /** Turns Android's number codes into readable names for Dart. */
     private fun errorCode(error: Int): String = when (error) {
+        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> "language"
         SpeechRecognizer.ERROR_NO_MATCH -> "no_match"
         SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "speech_timeout"
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "network"

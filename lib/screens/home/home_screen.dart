@@ -91,8 +91,8 @@ class TodayExpenseList extends StatelessWidget {
         if (items.isEmpty) {
           return const EmptyState(
             title: 'No expenses today',
-            message: 'Tap "Quick add" and type\n'
-                '"Paid 850 for lunch, split with Aarav".',
+            message: 'Tap the keyboard to try an example, or speak.\n'
+                'Tea 50 and petrol 500  •  चिया ५० अनि पेट्रोल ५००',
           );
         }
         final Expense expense = items[index - top.length];

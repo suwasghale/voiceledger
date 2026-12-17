@@ -6,6 +6,8 @@
 /// steps only need to understand one format.
 library;
 
+import 'nepali.dart';
+
 /// Normalises a sentence (see the library comment above).
 abstract final class TextNormalizer {
   /// Returns [input] lower-cased and cleaned up:
@@ -17,10 +19,10 @@ abstract final class TextNormalizer {
   ///   act as separators between items;
   /// * spaces around commas/semicolons made consistent.
   static String normalize(String input) {
-    String t = input.toLowerCase();
+    String t = Nepali.translate(input.toLowerCase()).replaceAll('₹', ' rs ');
 
     // Currency symbols → "rs". `/-` is the Indian/Nepali "only" suffix.
-    t = t.replaceAll('₨', ' rs ').replaceAll('रु', ' rs ');
+    t = t.replaceAll('₨', ' rs ').replaceAll(RegExp(r'रु(?![ऀ-ॿ])'), ' rs ');
     t = t.replaceAll('/-', ' ');
 
     // Commas *between digits* are thousands separators, not list commas.
@@ -62,12 +64,34 @@ abstract final class TextNormalizer {
 /// always (e.g. "five hundred"), and people type words too.
 abstract final class NumberWords {
   static const Map<String, int> _small = <String, int>{
-    'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
-    'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11,
-    'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15,
-    'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
-    'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60,
-    'seventy': 70, 'eighty': 80, 'ninety': 90,
+    'zero': 0,
+    'one': 1,
+    'two': 2,
+    'three': 3,
+    'four': 4,
+    'five': 5,
+    'six': 6,
+    'seven': 7,
+    'eight': 8,
+    'nine': 9,
+    'ten': 10,
+    'eleven': 11,
+    'twelve': 12,
+    'thirteen': 13,
+    'fourteen': 14,
+    'fifteen': 15,
+    'sixteen': 16,
+    'seventeen': 17,
+    'eighteen': 18,
+    'nineteen': 19,
+    'twenty': 20,
+    'thirty': 30,
+    'forty': 40,
+    'fifty': 50,
+    'sixty': 60,
+    'seventy': 70,
+    'eighty': 80,
+    'ninety': 90,
   };
 
   /// Big multipliers. "lakh" (100,000) is used in Nepal and India.
@@ -87,40 +111,40 @@ abstract final class NumberWords {
   static String replaceInText(String text) {
     final List<String> words = text.split(' ');
     final List<String> out = <String>[];
+    // Speech can mix digits and words within a single amount. Only
+    // consume digits before a multiplier so separate bills stay separate.
+    bool scaledDigits(int index) =>
+        index + 1 < words.length &&
+        (words[index + 1] == 'hundred' ||
+            _scales.containsKey(words[index + 1])) &&
+        _isDigits(words[index]);
+
     int i = 0;
 
     while (i < words.length) {
       final String word = words[i];
 
-      // "2 thousand", "1.5 lakh": a digit followed by a scale word.
-      if ((_scales.containsKey(word) || word == 'hundred') &&
-          out.isNotEmpty &&
-          _isDigits(out.last)) {
-        final int scale = _scales[word] ?? 100;
-        out.last = TextNormalizer._formatNumber(double.parse(out.last) * scale);
-        i++;
-        continue;
-      }
-
-      if (!_isWord(word)) {
+      if (!_isWord(word) && !scaledDigits(i)) {
         out.add(word);
         i++;
         continue;
       }
 
       // Read a whole run such as "two hundred and fifty".
-      int total = 0; // finished thousands/lakhs
-      int current = 0; // the part below the last scale word
+      num total = 0; // finished thousands/lakhs
+      num? current; // the part below the last scale word
       int j = i;
       while (j < words.length) {
         final String w = words[j];
-        if (_small.containsKey(w)) {
-          current += _small[w]!;
+        if (scaledDigits(j)) {
+          current = (current ?? 0) + num.parse(w);
+        } else if (_small.containsKey(w)) {
+          current = (current ?? 0) + _small[w]!;
         } else if (w == 'hundred') {
-          current = (current == 0 ? 1 : current) * 100;
+          current = (current ?? 1) * 100;
         } else if (_scales.containsKey(w)) {
-          total += (current == 0 ? 1 : current) * _scales[w]!;
-          current = 0;
+          total += (current ?? 1) * _scales[w]!;
+          current = null;
         } else if (w == 'and' &&
             j + 1 < words.length &&
             _small.containsKey(words[j + 1]) &&
@@ -132,7 +156,7 @@ abstract final class NumberWords {
         }
         j++;
       }
-      out.add('${total + current}');
+      out.add(TextNormalizer._formatNumber(total + (current ?? 0)));
       i = j;
     }
     return out.join(' ');

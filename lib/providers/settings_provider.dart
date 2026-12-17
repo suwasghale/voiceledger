@@ -52,10 +52,10 @@ class SettingsProvider extends ChangeNotifier {
     _kStyle, _kSpeech, _kLocation,
   };
 
-  /// Languages for speech recognition: BCP-47 tag → label. English only,
-  /// because the parser understands English words ("paid", "split with").
+  /// Languages for speech recognition: BCP-47 tag → label. availability varies by device.
   static const Map<String, String> speechLocales = <String, String>{
     'en-IN': 'English (India / Nepal accent)',
+    'ne-NP': 'नेपाली (Nepal)',
     'en-US': 'English (US)',
     'en-GB': 'English (UK)',
   };

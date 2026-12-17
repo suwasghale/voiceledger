@@ -137,6 +137,7 @@ class VoiceController extends ChangeNotifier {
           '(or download offline speech in Google settings).',
     'busy' => 'The speech service is busy. Try again in a moment.',
     'permissions' => 'VoiceLedger needs the microphone to hear you.',
+    'language' => 'This speech language is unavailable on this phone. Type instead or change Speech language in Settings.',
     'audio' => 'The microphone could not be used.',
     _ => 'Something went wrong ($code). Try again or type instead.',
   };

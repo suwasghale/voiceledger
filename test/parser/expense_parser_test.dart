@@ -25,6 +25,11 @@ void main() {
   /// Shortcut: parse and return the list.
   List<ParsedExpense> parse(String s) => parser.parse(s);
 
+  test('an explicit zero before a multiplier stays zero', () {
+    expect(TextNormalizer.normalize('0 thousand'), '0');
+    expect(TextNormalizer.normalize('zero hundred'), '0');
+  });
+
   group('the two examples from the brief', () {
     test('"Paid 850 for lunch and coffee, split with Aarav"', () {
       final ParsedExpense e = parse(
@@ -59,6 +64,9 @@ void main() {
   // ------------------------------------------------------------------
   const List<_Case> singleItems = <_Case>[
     // amount formats
+    _Case('12 thousand five hundred rent', 12500, 'rent', 'Rent'),
+    _Case('12 hajar 5 saya taxi', 12500, 'taxi', 'Transport'),
+    _Case('1.5 thousand fifty taxi', 1550, 'taxi', 'Transport'),
     _Case('1,200 for groceries', 1200, 'groceries', 'Groceries'),
     _Case('rs 300 taxi', 300, 'taxi', 'Transport'),
     _Case('Rs. 450 for momo', 450, 'momo', 'Food'),
