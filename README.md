@@ -28,7 +28,7 @@ Default currency: Nepalese rupee (Rs), configurable.
 | Several expenses at once | one at a time | "1200 on groceries and 300 on taxi" → 2 entries |
 | Splitting a bill | separate app (Splitwise) | same sentence: "split with Aarav" |
 | Daily guidance | monthly totals | "Safe to spend **today**" = budget left ÷ days left |
-| Offline | often needs internet | 100 % offline-first, syncs later |
+| Offline | often needs internet | Local ledger and parsing work offline. Speech depends on Android and the selected language. |
 | Home screen | open the app | widget with today's number and a mic button |
 
 ## Features
@@ -51,6 +51,14 @@ Status: ✅ done · 🔜 planned
 | **Sync & sharing with our own Django REST API** (`backend/`, token auth, 35 API tests): register/login, *offline-first* sync of the `sync_queue` (push oldest-first as idempotent upserts, then pull `?updated_since=` with *last write wins*), contacts linked to other users by e-mail/phone, **splits shared with me** appear as read-only expenses ("You owe aarav Rs 425"), `http` + JSON model classes, `FutureBuilder` loading/error/Retry, schema **v2** migration (`shared_from`) | 11 | ✅ |
 | **Android home-screen widget** written in Kotlin (`AppWidgetProvider` + `RemoteViews`, no package): "Safe to spend today" with a progress bar that turns orange/red, light + dark colours, a **mic button that opens voice capture**, updates the moment an expense changes (Dart → `WidgetChannel` MethodChannel, values kept in native SharedPreferences so it works while the app is closed), warns when the figure is from an earlier day, and *Settings → Add widget* asks the launcher to pin it | 12 | ✅ |
 | **App icon** (adaptive vector icon + Android 13 themed/monochrome layer, Play Store 512 px icon), **splash screen** (Android 12+ SplashScreen API and a launch background for older phones), **signed release build** (upload key from a git-ignored `key.properties`), [release guide](docs/RELEASE.md), [privacy policy](docs/PRIVACY.md), [video plan](docs/VIDEO_SCRIPT.md) | 14 | ✅ |
+
+## Personal and trip reports
+
+Use the keyboard on Home to try English, Nepali or Romanized examples. Select Nepali under Settings → Speech language for Android transcription. Review the amounts before saving.
+
+The chart button opens Reports & trips. Weekly totals separate bills paid from personal shares. Outstanding balances cover all dates. Create a trip, enter its advance and link purchases paid by you. Choose Advance or Personal for each full bill. Tap a linked item to change funding or unlink it. Long press to attach a receipt. Save the closing ZIP for its CSV statement and receipt photos.
+
+Export expenses as CSV for reading. Use a JSON backup for restoring an empty ledger. This unencrypted file excludes photos, preferences, credentials and the sync queue. Trip links and advances stay local. Release builds default to local use. See [release setup](docs/RELEASE.md) for the HTTPS server option.
 
 ## How voice capture works (platform channels)
 

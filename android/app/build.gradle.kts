@@ -78,17 +78,15 @@ android {
 
     buildTypes {
         release {
-            // With android/key.properties: signed with the real upload key
-            // (needed for Google Play). Without it (CI, another laptop):
-            // the debug key, so `flutter build apk --release` still works –
-            // but such an APK must not be published.
-            signingConfig = if (hasReleaseKey) {
-                signingConfigs.getByName("release")
-            } else {
-                logger.warn("android/key.properties not found: release build signed with the DEBUG key")
-                signingConfigs.getByName("debug")
-            }
+            if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+// Keep debug and IDE tasks usable without exposing an unsigned publishing path.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        check(hasReleaseKey) { "Release requires android/key.properties and the upload keystore." }
     }
 }
 

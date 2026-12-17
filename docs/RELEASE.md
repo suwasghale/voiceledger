@@ -39,9 +39,7 @@ keyAlias=upload
 storeFile=C:/Users/<you>/keys/voiceledger-upload.jks
 ```
 
-`android/app/build.gradle.kts` uses that file for release builds. Without
-it (for example on CI or another laptop) it falls back to the debug key and
-prints a warning – fine for testing, **never** for publishing.
+`android/app/build.gradle.kts` uses that file for release builds. Release tasks fail if the file is missing. Use debug builds for unsigned development work.
 
 > Google Play App Signing: on first upload, Play creates and keeps the
 > *app signing key* that signs what users download. Your upload key only
@@ -101,9 +99,7 @@ a different key cannot replace it: uninstall first, which deletes its data.)
    * **Privacy policy** URL – required because the app uses the
      microphone, location and the camera. Text: [PRIVACY.md](PRIVACY.md)
      (publish it, e.g. with GitHub Pages);
-   * **Data safety** form – what is collected and why (voice is turned
-     into text on the phone and not stored; location and photos stay on
-     the phone; e-mail and expenses only if the user turns on sync);
+   * **Data safety** — review the actual release configuration and SDKs. Speech may be processed remotely by Android’s provider. Include optional sync of contact information, expenses and coordinates where enabled. Check Maps, document exports and sharing against the final build.
    * **Content rating** questionnaire (IARC) – a finance tool, no
      objectionable content;
    * **Target audience** – adults (18+); ads – none;
@@ -125,10 +121,9 @@ a different key cannot replace it: uninstall first, which deletes its data.)
 
 ## 6. The API in production
 
-The backend in `backend/` is set up for a laptop. To run it for real users:
-HTTPS (then remove `cleartextTrafficPermitted` from
-`android/app/src/main/res/xml/network_security_config.xml`),
-`DJANGO_DEBUG=0`, a secret `DJANGO_SECRET_KEY`, the real host name in
+Release builds default to a local ledger. To enable account creation and sync, supply a fixed HTTPS origin with `--dart-define=VOICELEDGER_API=https://your-real-host`. Only debug builds expose the development address field. Ship the repository's docs/PRIVACY.md alongside the backend and verify /privacy/ and /delete-account/ on the public host. Review the contact address and Play disclosures before submitting.
+
+The backend requires HTTPS, `DJANGO_DEBUG=0`, a secret `DJANGO_SECRET_KEY`, the real host name in
 `DJANGO_ALLOWED_HOSTS`, PostgreSQL instead of SQLite, and a WSGI server
 (gunicorn) behind a web server – see Django's deployment checklist:
 <https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/>.
