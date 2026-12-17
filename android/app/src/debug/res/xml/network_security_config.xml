@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android blocks unencrypted http:// by default (Android 9+).
+  Our Django server runs on the laptop without HTTPS, so plain HTTP is
+  allowed here for development. A real deployment would use HTTPS and
+  remove cleartextTrafficPermitted="true".
+  The phone reaches the laptop by its Wi-Fi IP (it changes per network),
+  which is why this is a base-config instead of a list of domains.
+  https://developer.android.com/privacy-and-security/security-config
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

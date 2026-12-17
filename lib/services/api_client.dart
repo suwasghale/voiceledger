@@ -69,7 +69,12 @@ final class ServerException extends ApiException {
 }
 
 /// What register and login return.
-typedef AuthResult = ({String token, String username, String email});
+typedef AuthResult = ({
+  String token,
+  String username,
+  String email,
+  int? accountId,
+});
 
 /// All rows of a paginated list plus the server's clock at the start.
 typedef Fetched<T> = ({List<T> items, DateTime? serverTime});
@@ -157,9 +162,15 @@ class ApiClient {
     ),
   );
 
+  /// Permanently delete the authenticated server account after reauthentication.
+  Future<void> deleteAccount(String password) async {
+    await _send('DELETE', '/api/me', body: {'password': password});
+  }
+
   AuthResult _auth(Object? json) {
     final Map<String, Object?> map = _asMap(json);
     return (
+      accountId: map['id'] as int?,
       token: map['token']! as String,
       username: map['username']! as String,
       email: map['email'] as String? ?? '',
@@ -232,6 +243,10 @@ class ApiClient {
       }
       final String? link = page['next'] as String?;
       next = link == null ? null : Uri.parse(link);
+      if (next != null &&
+          (!next.hasAuthority || next.origin != Uri.parse(baseUrl).origin)) {
+        throw const ServerException(400, 'Invalid pagination origin.');
+      }
     }
     return (items: items, serverTime: serverTime);
   }

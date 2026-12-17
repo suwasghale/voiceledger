@@ -102,7 +102,7 @@ void main() {
     await tester.tap(find.text('Category keywords'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField).first, 'chiya 40');
+    await tester.enterText(find.byType(TextField).first, 'selroti 40');
     await tester.pump();
     expect(find.text('Category: Other'), findsOneWidget);
 
@@ -116,14 +116,14 @@ void main() {
     );
     await tester.enterText(
       find.byWidget(field),
-      '${field.controller!.text}, chiya',
+      '${field.controller!.text}, selroti',
     );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(find.text('Category: Food'), findsOneWidget);
     final Category food = (await repos.categories.getByName('Food'))!;
-    expect(food.keywords, contains('chiya'));
+    expect(food.keywords, contains('selroti'));
   });
 
   testWidgets('Material vs Cupertino demo switches widget families', (

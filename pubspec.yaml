@@ -70,6 +70,7 @@ flutter:
   # 2.0x/ or 3.0x/ variant automatically for high-density screens.
   assets:
     - assets/images/
+    - docs/PRIVACY.md
 
   # Custom font family "Poppins" (SIL Open Font License, assets/fonts/OFL.txt).
   # Each weight is a separate file so bold text uses real bold glyphs.

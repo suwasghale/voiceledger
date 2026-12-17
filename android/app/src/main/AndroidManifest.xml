@@ -13,9 +13,9 @@
          builds, so the release app needs it here.) -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
-    <!-- networkSecurityConfig: allows plain http:// to the development
-         server on the laptop (see res/xml/network_security_config.xml). -->
+    <!-- Only debug builds permit HTTP to local development servers. -->
     <application
+        android:allowBackup="false"
         android:label="VoiceLedger"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

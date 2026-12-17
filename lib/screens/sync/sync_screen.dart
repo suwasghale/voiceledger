@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +9,7 @@ import '../../models/shared_split.dart';
 import '../../providers/sync_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/sync_service.dart';
+import '../../services/sync_session.dart';
 import '../../utils/money_format.dart';
 
 /// Account & sync (route `/sync`): log in or register with our Django
@@ -60,7 +62,9 @@ class _Account extends StatelessWidget {
             title: Text(sync.username!),
             subtitle: Text(sync.baseUrl),
             trailing: TextButton(
-              onPressed: () => unawaited(_confirmLogout(context)),
+              onPressed: sync.busy
+                  ? null
+                  : () => unawaited(_confirmLogout(context)),
               child: const Text('Log out'),
             ),
           ),
@@ -133,8 +137,59 @@ class _Account extends StatelessWidget {
         ),
         // Reloads after every sync (the key changes).
         SharedWithMeList(key: ValueKey<DateTime?>(last)),
+        TextButton(
+          onPressed: sync.busy ? null : () => _delete(context),
+          child: const Text('Delete cloud account'),
+        ),
       ],
     );
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final sync = context.read<SyncProvider>();
+    String password = '';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete cloud account?'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Permanently delete your server account, contacts and expenses. This phone keeps its local ledger.',
+              ),
+              TextField(
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Current password',
+                ),
+                onChanged: (v) => password = v,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete permanently'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await sync.deleteAccount(password);
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
@@ -303,8 +358,8 @@ class _AccountFormState extends State<AccountForm> {
     if (!_form.currentState!.validate()) return;
     final SyncProvider sync = context.read<SyncProvider>();
     setState(() => _error = null);
-    await sync.setBaseUrl(_server.text);
     try {
+      if (SyncSession.editable) await sync.setBaseUrl(_server.text);
       if (_register) {
         await sync.register(
           username: _login.text.trim(),
@@ -318,6 +373,13 @@ class _AccountFormState extends State<AccountForm> {
     } on ApiException catch (e) {
       // Shows e.g. "username: This username is taken." under the form.
       if (mounted) setState(() => _error = e.message);
+    } on PlatformException {
+      if (mounted) {
+        setState(
+          () =>
+              _error = 'Could not secure this login on your device. Try again.',
+        );
+      }
     }
   }
 
@@ -335,7 +397,7 @@ class _AccountFormState extends State<AccountForm> {
           const SizedBox(height: 8),
           Text(
             'Back up your expenses and share splits with friends. '
-            'Optional: VoiceLedger works fully offline.',
+            'Optional. First login links this ledger to one account. Speech may require internet.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -352,22 +414,23 @@ class _AccountFormState extends State<AccountForm> {
             }),
           ),
           const SizedBox(height: 16),
-          TextFormField(
-            controller: _server,
-            keyboardType: TextInputType.url,
-            decoration: const InputDecoration(
-              labelText: 'Server address',
-              helperText: 'Emulator: http://10.0.2.2:8000 · Phone: http://<laptop IP>:8000',
-              prefixIcon: Icon(Icons.dns_outlined),
+          if (SyncSession.editable)
+            TextFormField(
+              controller: _server,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                labelText: 'Server address',
+                helperText: 'Emulator: http://10.0.2.2:8000 · Phone: http://<laptop IP>:8000',
+                prefixIcon: Icon(Icons.dns_outlined),
+              ),
+              validator: (String? v) {
+                final String url = ApiClient.normaliseBaseUrl(v ?? '');
+                final Uri? uri = Uri.tryParse(url);
+                return uri == null || uri.host.isEmpty
+                    ? 'Enter an address like http://10.0.2.2:8000'
+                    : null;
+              },
             ),
-            validator: (String? v) {
-              final String url = ApiClient.normaliseBaseUrl(v ?? '');
-              final Uri? uri = Uri.tryParse(url);
-              return uri == null || uri.host.isEmpty
-                  ? 'Enter an address like http://10.0.2.2:8000'
-                  : null;
-            },
-          ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _login,

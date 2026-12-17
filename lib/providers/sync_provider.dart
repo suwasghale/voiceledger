@@ -67,7 +67,7 @@ class SyncProvider extends ChangeNotifier {
   ApiClient get api => ApiClient(
     client: _client,
     baseUrl: _session.baseUrl,
-    token: _session.token,
+    token: isLoggedIn ? _session.token : null,
   );
 
   int _seenRevision = -1;
@@ -102,19 +102,28 @@ class SyncProvider extends ChangeNotifier {
     required String password,
     String phone = '',
   }) => _authenticate(
-    () => api.register(
-      username: username,
-      email: email,
-      password: password,
-      phone: phone,
-    ),
+    () => _session.hasOwner
+        ? throw const NetworkException(
+            'Sign back into the original account for this ledger.',
+          )
+        : api.register(
+            username: username,
+            email: email,
+            password: password,
+            phone: phone,
+          ),
   );
 
   Future<void> _authenticate(Future<AuthResult> Function() call) async {
+    if (_busy || isLoggedIn || !SyncSession.enabled) return;
     _setBusy(true);
     try {
       final AuthResult result = await call();
-      await _session.logIn(token: result.token, username: result.username);
+      await _session.logIn(
+        token: result.token,
+        username: result.username,
+        accountId: result.accountId,
+      );
     } finally {
       _setBusy(false);
     }
@@ -122,8 +131,22 @@ class SyncProvider extends ChangeNotifier {
     await syncNow();
   }
 
+  /// Require the current password before deleting cloud records.
+  Future<void> deleteAccount(String password) async {
+    if (_busy || !isLoggedIn) return;
+    _setBusy(true);
+    try {
+      await api.deleteAccount(password);
+      await _session.logOut();
+      _lastReport = null;
+    } finally {
+      _setBusy(false);
+    }
+  }
+
   /// Forgets the login. Local data stays.
   Future<void> logout() async {
+    if (_busy) return;
     await _session.logOut();
     _lastReport = null;
     notifyListeners();

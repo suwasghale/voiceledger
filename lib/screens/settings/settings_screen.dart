@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +12,7 @@ import '../../routes.dart';
 import '../../services/home_widget_service.dart';
 import '../../services/location_service.dart';
 import '../../services/reminder_service.dart';
+import '../../services/sync_session.dart';
 import '../../utils/money_format.dart';
 import '../../widgets/budget_dialog.dart';
 
@@ -78,7 +81,9 @@ class SettingsScreen extends StatelessWidget {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     if (on && !await context.read<ReminderService>().requestPermission()) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Notifications are blocked for VoiceLedger.')),
+        const SnackBar(
+          content: Text('Notifications are blocked for VoiceLedger.'),
+        ),
       );
       return;
     }
@@ -139,8 +144,10 @@ class SettingsScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 700),
           child: ListView(
             children: <Widget>[
-              const _Section('Account'),
-              const _SyncTile(),
+              if (SyncSession.enabled) ...[
+                const _Section('Account'),
+                const _SyncTile(),
+              ],
               const _Section('Money'),
               ListTile(
                 leading: const Icon(Icons.savings_outlined),
@@ -201,7 +208,8 @@ class SettingsScreen extends StatelessWidget {
                 enabled: s.reminderEnabled,
                 leading: const Icon(Icons.notification_add_outlined),
                 title: const Text('Send a test reminder now'),
-                onTap: () => unawaited(context.read<ReminderService>().showNow()),
+                onTap: () =>
+                    unawaited(context.read<ReminderService>().showNow()),
               ),
               const _Section('Home-screen widget'),
               ListTile(
@@ -250,16 +258,38 @@ class SettingsScreen extends StatelessWidget {
                       unawaited(s.setThemeMode(v.first)),
                 ),
               ),
-              ListTile(
-                leading: const Icon(Icons.phone_iphone),
-                title: const Text('Material vs Cupertino demo'),
-                subtitle: Text(
-                  'Currently showing: ${s.uiStyle == UiStyle.material ? 'Material (Android)' : 'Cupertino (iOS)'}',
+              if (kDebugMode)
+                ListTile(
+                  leading: const Icon(Icons.phone_iphone),
+                  title: const Text('Material vs Cupertino demo'),
+                  subtitle: Text(
+                    'Currently showing: ${s.uiStyle == UiStyle.material ? 'Material (Android)' : 'Cupertino (iOS)'}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.pushNamed(context, Routes.styleDemo),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.pushNamed(context, Routes.styleDemo),
-              ),
               const _Section('About'),
+              ListTile(
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: const Text('Privacy policy'),
+                onTap: () async {
+                  final policy = await rootBundle.loadString('docs/PRIVACY.md');
+                  if (context.mounted) {
+                    await Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => Scaffold(
+                          appBar: AppBar(title: const Text('Privacy policy')),
+                          body: SingleChildScrollView(
+                            padding: const EdgeInsets.all(20),
+                            child: SelectableText(policy),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
               ListTile(
                 leading: const Icon(Icons.info_outline),
                 title: const Text('About VoiceLedger'),
@@ -297,9 +327,8 @@ class _Section extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
     child: Text(
       title,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
-      ),
+      style: Theme.of(context).textTheme.titleSmall
+          ?.copyWith(color: Theme.of(context).colorScheme.primary),
     ),
   );
 }

@@ -12,6 +12,7 @@ import 'screens/settings/settings_screen.dart';
 import 'screens/shell/home_shell.dart';
 import 'screens/style_demo/style_demo_screen.dart';
 import 'screens/sync/sync_screen.dart';
+import 'services/sync_session.dart';
 
 /// All named routes of the app, in one place.
 ///
@@ -63,7 +64,7 @@ abstract final class AppRouter {
       Routes.settings => _page<void>(const SettingsScreen(), settings),
       Routes.keywords => _page<void>(const KeywordsScreen(), settings),
       Routes.styleDemo => _page<void>(const StyleDemoScreen(), settings),
-      Routes.sync => _page<void>(const SyncScreen(), settings),
+      Routes.sync when SyncSession.enabled => _page<void>(const SyncScreen(), settings),
       Routes.editExpense => switch (settings.arguments) {
         final Expense e => _page<Expense>(ExpenseFormScreen(initial: e), settings),
         _ => _page<Expense>(NotFoundScreen(routeName: settings.name), settings),

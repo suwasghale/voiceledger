@@ -302,7 +302,7 @@ void main() {
     // The new app opens it: onUpgrade runs step 2 only.
     final DatabaseHelper upgraded = newTestDatabase(path: path);
     final Database d = await upgraded.database;
-    expect(await d.getVersion(), 2);
+    expect(await d.getVersion(), Migrations.latest);
     final List<Map<String, Object?>> columns = await d.rawQuery(
       'PRAGMA table_info(expense)',
     );
